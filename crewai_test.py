@@ -1,3 +1,11 @@
+'''
+OUTDATED: This file is kept for historical reference only.
+
+Service & venv migrated to Langgraph instead.
+'''
+
+
+
 from dotenv import load_dotenv
 
 import datetime as dt
