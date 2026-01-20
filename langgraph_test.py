@@ -1,16 +1,21 @@
 from __future__ import annotations
 
-from dotenv import load_dotenv
-load_dotenv()
-
+import os
 import json
+import random
+import time
+import difflib
 import urllib.parse
-import feedparser
-import yfinance as yf
 import re
 from pathlib import Path
+from typing import Union, Iterable, List, Optional, Dict, Tuple
+from collections import Counter
 
-from typing import List, Optional, Dict
+import httpx
+import feedparser
+import yfinance as yf
+from dotenv import load_dotenv
+
 from typing_extensions import TypedDict, Annotated, Literal
 
 from pydantic import BaseModel, ValidationError, field_validator, model_validator
@@ -25,6 +30,21 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 
 # -----------------------------
+# Env
+# -----------------------------
+load_dotenv()
+
+OPENAI_TIMEOUT_S = int(os.getenv("OPENAI_TIMEOUT_S", "120"))
+OPENAI_MODEL_NAME = os.getenv("OPENAI_MODEL_NAME", "gpt-4o-mini")
+
+
+# -----------------------------
+# Global constraints
+# -----------------------------
+STOCK_COUNT = 12  # <- canonical portfolio size
+
+
+# -----------------------------
 # Debug / observability
 # -----------------------------
 PRINT_MAX_CHARS = 900
@@ -32,10 +52,16 @@ DUMP_TOOL_OUTPUTS = True
 TOOL_DUMP_DIR = Path("tool_dumps")
 
 MIN_REASON_CHARS = 60
-MAX_ITERATIONS = 5
+MAX_ITERATIONS = 5  # risk/compose failure cycles before we stop
 
-MAX_SELECT_ATTEMPTS = 8          # how many times we'll re-run the select node
+MAX_SELECT_ATTEMPTS = 8          # how many times we'll re-run the select node at graph level
 SELECT_INTERNAL_RETRIES = 3      # how many retries inside a single select_node call
+MAX_COMPOSE_RETRIES = 4
+MAX_RISK_RETRIES = 3
+MAX_REVISE_RETRIES = 3
+
+# stop if we can't compose a valid proposal after repeated cycles
+MAX_COMPOSE_FAILURE_CYCLES = 3
 
 # Ticker validation regex
 TICKER_RE = re.compile(r"^[A-Z0-9]+(?:-[A-Z0-9]+)*$")
@@ -44,7 +70,34 @@ TICKER_RE = re.compile(r"^[A-Z0-9]+(?:-[A-Z0-9]+)*$")
 MAX_TECH_PICKS = 6
 REQUIRE_AT_LEAST_ONE_PER_SECTOR = True
 
+# Evidence heuristic tuning
+TOKEN_MIN_LEN = 4
+EVIDENCE_MIN_OVERLAP = 1
+STOPWORDS = {
+    "stock", "stocks", "shares", "price", "today", "tomorrow", "yesterday", "trading",
+    "trades", "trade", "rises", "falls", "drops", "gains", "jump", "jumps", "surge", "surges",
+    "buy", "sell", "pick", "good", "best", "top", "why", "what", "here", "will", "this",
+    "think", "named", "core", "winner",
+    "after", "before", "amid", "makes", "making", "moves", "premarket", "market",
+    "prediction", "forecast", "outlook", "end", "year", "years",
+}
 
+
+# -----------------------------
+# Retriable errors
+# -----------------------------
+try:
+    from openai import APITimeoutError, APIConnectionError, RateLimitError
+    RETRIABLE_OPENAI_ERRORS = (APITimeoutError, APIConnectionError, RateLimitError)
+except Exception:
+    RETRIABLE_OPENAI_ERRORS = tuple()
+
+RETRIABLE_ERRORS = RETRIABLE_OPENAI_ERRORS + (httpx.TimeoutException,)
+
+
+# -----------------------------
+# Helpers
+# -----------------------------
 def _normalize_ticker(v: str) -> str:
     v = (v or "").strip().upper()
     v = v.replace(".", "-")  # ex.) BRK.B -> BRK-B for yfinance compatibility
@@ -91,7 +144,6 @@ def _parse_news_items(news_json: str) -> list[dict]:
     try:
         data = json.loads(news_json or "[]")
         if isinstance(data, list):
-            # Normalize fields to include 'url' consistently
             out = []
             for x in data:
                 if not isinstance(x, dict):
@@ -105,6 +157,149 @@ def _parse_news_items(news_json: str) -> list[dict]:
     except Exception:
         pass
     return []
+
+
+def _tokenize(text: str) -> list[str]:
+    text = (text or "").lower()
+    text = re.sub(r"[^a-z0-9\s-]+", " ", text)
+    words = [w.strip("-") for w in text.split()]
+    out = []
+    for w in words:
+        if len(w) < TOKEN_MIN_LEN:
+            continue
+        if w in STOPWORDS:
+            continue
+        out.append(w)
+    return out
+
+
+def _reason_supported_by_titles(reason: str, titles: list[str], min_overlap: int = EVIDENCE_MIN_OVERLAP) -> bool:
+    r_tokens = set(_tokenize(reason))
+    if not r_tokens:
+        return False
+    for t in titles:
+        t_tokens = set(_tokenize(t))
+        if len(r_tokens.intersection(t_tokens)) >= min_overlap:
+            return True
+    return False
+
+
+def _validate_compose_evidence(
+    proposal: "PortfolioProposal",
+    allowed_urls: dict[str, set[str]],
+    titles_by_ticker: dict[str, list[str]],
+) -> Tuple[bool, str]:
+    errors: list[str] = []
+
+    for p in proposal.picks:
+        tkr = p.ticker
+        allowed = allowed_urls.get(tkr, set())
+
+        bad_urls = [u for u in p.source_urls if u not in allowed]
+        if bad_urls:
+            errors.append(f"{tkr}: source_urls contains URLs not in allowed_urls: {bad_urls}")
+
+        titles = titles_by_ticker.get(tkr, [])
+        for idx, r in enumerate(p.reasons, start=1):
+            if not _reason_supported_by_titles(r, titles, min_overlap=EVIDENCE_MIN_OVERLAP):
+                errors.append(
+                    f"{tkr}: reason #{idx} not supported by provided headline titles (insufficient keyword overlap)."
+                )
+
+    if errors:
+        return False, "\n".join(errors)
+    return True, ""
+
+
+def _norm_url(u: str) -> str:
+    return (u or "").strip()
+
+
+def _repair_urls(urls: list[str], allowed: set[str]) -> list[str]:
+    fixed = []
+    allowed_list = list(allowed)
+    for u in urls:
+        u0 = _norm_url(u)
+        if u0 in allowed:
+            fixed.append(u0)
+            continue
+        m = difflib.get_close_matches(u0, allowed_list, n=1, cutoff=0.92)
+        fixed.append(m[0] if m else u0)
+    return fixed
+
+
+def _build_compose_payload(
+    enriched: Union[dict, list[dict]],
+    max_news: int,
+    max_urls: int,
+) -> tuple[list[dict], dict[str, set[str]], dict[str, list[str]]]:
+    """
+    Returns:
+      - payload: list[dict]
+      - allowed_urls_map[ticker] = set(urls)
+      - titles_by_ticker[ticker] = list(headline titles)  (for evidence validation)
+    """
+    if isinstance(enriched, dict):
+        rows: Iterable[dict] = enriched.values()
+    else:
+        rows = enriched
+
+    payload: list[dict] = []
+    allowed_urls_map: dict[str, set[str]] = {}
+    titles_by_ticker: dict[str, list[str]] = {}
+
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+
+        ticker = (row.get("ticker") or "").strip().upper()
+        if not ticker:
+            continue
+
+        last_close = row.get("last_close")
+        news_items = row.get("news_items") or []
+
+        compact_news: list[dict] = []
+        urls: list[str] = []
+        titles: list[str] = []
+
+        for it in news_items[:max_news]:
+            title = (it.get("title") or "").strip()
+            url = _norm_url(it.get("url") or "")
+            if title and url:
+                compact_news.append({"title": title, "url": url})
+                urls.append(url)
+                titles.append(title)
+
+        urls = urls[:max_urls]
+        allowed_urls_map[ticker] = set(urls)
+        titles_by_ticker[ticker] = titles
+
+        payload.append(
+            {
+                "ticker": ticker,
+                "sector": row.get("sector"),
+                "last_close": last_close,
+                "headlines": compact_news,
+                "allowed_urls": urls,
+            }
+        )
+
+    return payload, allowed_urls_map, titles_by_ticker
+
+
+def _invoke_with_backoff(runnable, messages, attempts: int = 3) -> object:
+    last_err = None
+    for i in range(1, attempts + 1):
+        try:
+            return runnable.invoke(messages)
+        except RETRIABLE_ERRORS as e:
+            last_err = e
+            if i == attempts:
+                raise
+            sleep_s = (2 ** (i - 1)) + random.random() * 0.25
+            time.sleep(sleep_s)
+    raise last_err
 
 
 # -----------------------------
@@ -151,7 +346,6 @@ def ticker_news_tool(ticker: str) -> str:
                 "published_utc": n.get("providerPublishTime"),
             }
         )
-    # Fallback: yfinance news is often flaky; fall back to RSS by ticker
     if not items or all((x.get("title") is None and x.get("url") is None) for x in items):
         return news_search_tool.run(f"{ticker} stock news")
     return json.dumps(items, ensure_ascii=False)
@@ -168,13 +362,44 @@ def stock_price_tool(ticker: str) -> str:
     return f"{ticker} last close: {last_close:.2f}"
 
 
-TOOLS = [news_search_tool, ticker_news_tool, stock_price_tool]
+@tool("ticker_profile_tool")
+def ticker_profile_tool(ticker: str) -> str:
+    """
+    Minimal company profile from yfinance .info (best-effort).
+    Returns JSON string: {ticker, longName, sector, industry, marketCap}
+    """
+    try:
+        t = yf.Ticker(ticker)
+        info = getattr(t, "info", {}) or {}
+        out = {
+            "ticker": ticker,
+            "longName": info.get("longName") or info.get("shortName"),
+            "sector": info.get("sector"),
+            "industry": info.get("industry"),
+            "marketCap": info.get("marketCap"),
+        }
+        return json.dumps(out, ensure_ascii=False)
+    except Exception as e:
+        return json.dumps({"ticker": ticker, "error": str(e)}, ensure_ascii=False)
+
+
+TOOLS = [news_search_tool, ticker_news_tool, stock_price_tool, ticker_profile_tool]
 
 
 # -----------------------------
 # Model
 # -----------------------------
-model = ChatOpenAI(model="gpt-4o-mini", temperature=0.2)
+_http_client = httpx.Client(
+    timeout=httpx.Timeout(OPENAI_TIMEOUT_S, connect=20.0, read=OPENAI_TIMEOUT_S, write=60.0, pool=20.0)
+)
+
+model = ChatOpenAI(
+    model=OPENAI_MODEL_NAME,
+    temperature=0.2,
+    max_retries=2,
+    request_timeout=OPENAI_TIMEOUT_S,
+    http_client=_http_client,
+)
 
 
 # -----------------------------
@@ -198,10 +423,10 @@ class PortfolioSelection(BaseModel):
 
     @model_validator(mode="after")
     def validate_selection(self) -> "PortfolioSelection":
-        if len(self.picks) != 12:
-            raise ValueError("Selection must contain EXACTLY 12 picks.")
+        if len(self.picks) != STOCK_COUNT:
+            raise ValueError(f"Selection must contain EXACTLY {STOCK_COUNT} picks.")
         tickers = [p.ticker for p in self.picks]
-        if len(set(tickers)) != 12:
+        if len(set(tickers)) != STOCK_COUNT:
             raise ValueError("Selection tickers must be unique.")
 
         counts: Dict[str, int] = {}
@@ -279,10 +504,10 @@ class PortfolioProposal(BaseModel):
 
     @model_validator(mode="after")
     def validate_portfolio(self) -> "PortfolioProposal":
-        if len(self.picks) != 12:
-            raise ValueError("Portfolio must contain EXACTLY 12 picks.")
+        if len(self.picks) != STOCK_COUNT:
+            raise ValueError(f"Portfolio must contain EXACTLY {STOCK_COUNT} picks.")
         tickers = [p.ticker for p in self.picks]
-        if len(set(tickers)) != 12:
+        if len(set(tickers)) != STOCK_COUNT:
             raise ValueError("Tickers must be unique.")
         return self
 
@@ -298,8 +523,27 @@ class RiskReport(BaseModel):
     approved: bool
     overall_summary: str
     per_ticker: List[RiskPick]
-    required_remove: List[str]  # tickers to remove if not approved
-    suggested_add: List[SelectionPick]  # replacements with sector
+    required_remove: List[str]
+    suggested_add: List[SelectionPick]
+
+    @model_validator(mode="after")
+    def validate_risk_report(self) -> "RiskReport":
+        if self.required_remove and self.approved:
+            raise ValueError("approved must be false when required_remove is non-empty.")
+
+        bands = {
+            "Low": (8, 12),
+            "Moderate": (12, 18),
+            "High": (18, 22),
+            "Very High": (22, 25),
+        }
+        for rp in self.per_ticker:
+            lo, hi = bands[rp.risk_level]
+            if not (lo <= rp.stop_loss_pct <= hi):
+                raise ValueError(
+                    f"{rp.ticker}: stop_loss_pct {rp.stop_loss_pct} out of range for {rp.risk_level} ({lo}-{hi})."
+                )
+        return self
 
 
 # -----------------------------
@@ -310,11 +554,15 @@ class GraphState(TypedDict):
     llm_calls: int
     iteration: int
     selection: Optional[PortfolioSelection]
-    enriched: Optional[dict]  # ticker -> {sector, last_close, news_items}
+    enriched: Optional[dict]  # ticker -> {sector, last_close, news_items, profile}
     proposal: Optional[PortfolioProposal]
     risk_report: Optional[RiskReport]
     select_attempts: int
     select_error: Optional[str]
+    enrich_missing_prices: Optional[List[str]]
+
+    compose_error: Optional[str]
+    compose_failures: int
 
 
 # -----------------------------
@@ -322,25 +570,24 @@ class GraphState(TypedDict):
 # -----------------------------
 SELECT_SYSTEM = (
     "You are a Portfolio Selector.\n"
-    "Task: Pick EXACTLY 12 unique US stock tickers across these sectors:\n"
+    f"Task: Pick EXACTLY {STOCK_COUNT} unique US stock tickers across these sectors:\n"
     "Tech, AI, Nuclear, Space, Health, Finance.\n"
     "\n"
-    "Unbiased selection rules:\n"
-    "- Do NOT use any pre-seeded or favorite tickers.\n"
-    "- Do NOT default to any well-known list (e.g., 'Magnificent 7').\n"
-    "- Choose tickers based on general investability and sector representation only.\n"
-    "- If you are uncertain about whether a company fits a sector, choose a different ticker.\n"
-    "\n"
     "Hard constraints:\n"
-    "- EXACTLY 12 unique tickers.\n"
+    f"- EXACTLY {STOCK_COUNT} unique tickers.\n"
     "- Must include at least 1 pick in EACH of the 6 sectors.\n"
-    "- At least ONE pick MUST be labeled sector='AI' (do not label all as Tech).\n"
+    "- At least ONE pick MUST be labeled sector='AI'.\n"
     "- Max Tech picks: 6.\n"
     "\n"
+    "Sector integrity rules (critical):\n"
+    "- Only assign a sector if the company's PRIMARY business clearly fits that sector.\n"
+    "- Do NOT label a general utility, conglomerate, or broad ETF as 'Nuclear' unless nuclear is core.\n"
+    "- Do NOT label a general defense contractor as 'Space' unless aerospace/space exposure is material.\n"
+    "- If a ticker does not clearly fit one of the sectors, choose a different ticker.\n"
+    "\n"
     "Quality constraints:\n"
-    "- Avoid highly speculative, meme-like, or extremely illiquid tickers.\n"
-    "- Avoid pre-revenue companies when possible.\n"
-    "- Prefer profitable, established large-cap or mid-cap businesses.\n"
+    "- Avoid highly speculative, meme-like, micro-cap, or pre-revenue companies.\n"
+    "- Prefer established, liquid large-cap or mid-cap companies.\n"
     "\n"
     "Output requirements:\n"
     "- Output ONLY valid JSON for PortfolioSelection (no markdown, no commentary).\n"
@@ -348,18 +595,23 @@ SELECT_SYSTEM = (
 
 COMPOSE_SYSTEM = (
     "You are a Financial Researcher + Formatter.\n"
-    "You will be given tool-backed data (news headlines + URLs + last close) for 12 tickers.\n"
+    f"You will be given tool-backed data (news headlines + URLs + last close) for {STOCK_COUNT} tickers.\n"
     "\n"
     "Task:\n"
-    "- Output a PortfolioProposal JSON that matches the schema exactly.\n"
+    "- Output PortfolioProposal JSON that matches the schema exactly.\n"
     "\n"
     "Hard rules:\n"
-    "- EXACTLY 12 picks.\n"
+    f"- EXACTLY {STOCK_COUNT} picks.\n"
+    "- last_close MUST equal the provided last_close for that ticker.\n"
+    "- source_urls MUST be chosen only from the provided allowed_urls for that ticker.\n"
     "- reasons: 2-4 items, each >= 60 characters.\n"
-    "- source_urls: 1-3 raw URLs, MUST be chosen from the provided allowed URLs for that ticker.\n"
-    "- last_close MUST match the provided last_close for that ticker.\n"
-    "- Do not invent prices, events, claims, or URLs.\n"
-    "- Do not generalize beyond what the provided headlines reasonably support.\n"
+    "\n"
+    "Evidence rules (critical):\n"
+    "- Every reason MUST be grounded in the provided headline titles.\n"
+    "- Each reason MUST explicitly include the ticker symbol AND at least one meaningful keyword\n"
+    "  that appears in one of that ticker's headline titles (use exact wording when possible).\n"
+    "- Do NOT introduce facts that are not supported by the provided headlines.\n"
+    "- If headlines are vague, write conservative reasons that mirror the headline wording.\n"
     "\n"
     "Output requirements:\n"
     "- Output ONLY valid JSON for PortfolioProposal (no markdown, no commentary).\n"
@@ -367,24 +619,23 @@ COMPOSE_SYSTEM = (
 
 RISK_SYSTEM = (
     "You are a Risk Manager.\n"
-    "Given a PortfolioProposal JSON, output a RiskReport JSON.\n"
+    "Given a PortfolioProposal JSON plus tool-backed company profiles, output a RiskReport JSON.\n"
     "\n"
-    "Evaluation principles (unbiased):\n"
-    "- Apply the same standards across all tickers.\n"
-    "- Base risk judgments on common risk factors: volatility, concentration, liquidity, "
-    "business maturity, and headline-driven uncertainty.\n"
+    "Checks you MUST perform:\n"
+    "1) Sector integrity (use the provided company profile sector/industry):\n"
+    "   - If the assigned sector label appears inconsistent with primary business, add ticker to required_remove.\n"
+    "   - Suggest a replacement ticker in the correct sector.\n"
+    "2) Speculation filter: remove highly speculative, pre-revenue, meme-like, or extremely volatile tickers.\n"
+    "3) Concentration: if a theme is overly concentrated (e.g., too many semis), raise risk.\n"
     "\n"
-    "Rules:\n"
-    "- If a ticker appears highly speculative, pre-revenue, extremely volatile, or meme-like, "
-    "set approved=false and include it in required_remove.\n"
-    "- Provide suggested_add replacements only when required_remove is non-empty.\n"
-    "- suggested_add must include tickers (with sector labels) that are MORE established and "
-    "less speculative than the removed names.\n"
-    "- Keep suggested_add within allowed sectors: Tech, AI, Nuclear, Space, Health, Finance.\n"
-    "- stop_loss_pct must be an integer percent between 5 and 25.\n"
+    "stop_loss_pct rules:\n"
+    "- Must vary by risk_level.\n"
+    "- Low: 8-12, Moderate: 12-18, High: 18-22, Very High: 22-25.\n"
     "\n"
-    "Output requirements:\n"
-    "- Output ONLY valid JSON for RiskReport (no markdown, no commentary).\n"
+    "Output rules:\n"
+    "- approved=false if required_remove is non-empty.\n"
+    "- suggested_add must be within: Tech, AI, Nuclear, Space, Health, Finance.\n"
+    "- Output ONLY valid JSON for RiskReport.\n"
 )
 
 REVISE_SYSTEM = (
@@ -393,16 +644,36 @@ REVISE_SYSTEM = (
     "\n"
     "Rules:\n"
     "- Must remove ALL tickers listed in required_remove.\n"
-    "- Add replacements from suggested_add when possible.\n"
-    "- If suggested_add is insufficient or invalid, choose replacements that satisfy the same "
-    "sector requirements and are less speculative than the removed tickers.\n"
-    "- Must still satisfy: EXACTLY 12 unique picks, at least 1 per sector, max Tech=6.\n"
-    "- Avoid highly speculative, meme-like, illiquid, or pre-revenue names when possible.\n"
+    "- Must fix any sector-integrity issues by choosing replacements that clearly fit the needed sector.\n"
+    "- Use suggested_add when possible; otherwise choose new tickers.\n"
+    f"- Must still satisfy: {STOCK_COUNT} unique picks, at least 1 per sector, max Tech=6.\n"
+    "- Avoid speculative, illiquid, meme-like, or pre-revenue names.\n"
     "\n"
-    "Output requirements:\n"
-    "- Output ONLY valid JSON for PortfolioSelection (no markdown, no commentary).\n"
+    "Output ONLY valid JSON for PortfolioSelection.\n"
 )
 
+REPAIR_SYSTEM = (
+    "You are a Portfolio Repairer.\n"
+    "Your job is to replace ONLY the tickers listed as 'broken' (e.g., missing price data).\n"
+    "Keep all other tickers unchanged.\n"
+    "\n"
+    "Rules:\n"
+    "- Replace only the broken tickers with new valid US stock tickers.\n"
+    f"- Maintain: {STOCK_COUNT} unique picks total.\n"
+    "- Must include at least 1 pick per sector and at least 1 AI.\n"
+    "- Max Tech picks: 6.\n"
+    "- Avoid speculative, illiquid, meme-like, or pre-revenue names.\n"
+    "- Ensure replacements clearly match their labeled sector.\n"
+    "\n"
+    "Output ONLY valid JSON for PortfolioSelection.\n"
+)
+
+RESELECT_SYSTEM = (
+    SELECT_SYSTEM
+    + "\nAdditional rule:\n"
+    "- Prefer companies likely to have specific, event-driven headlines (earnings, guidance, deals, product launches)\n"
+    "  so that reasons can cite exact headline keywords.\n"
+)
 
 
 # -----------------------------
@@ -417,7 +688,7 @@ def select_node(state: GraphState) -> dict:
     )
 
     last_err = state.get("select_error")
-    for attempt in range(SELECT_INTERNAL_RETRIES):
+    for _ in range(SELECT_INTERNAL_RETRIES):
         try:
             msgs = [SystemMessage(content=SELECT_SYSTEM)]
             if last_err:
@@ -435,17 +706,19 @@ def select_node(state: GraphState) -> dict:
 
             sel = structured.invoke(msgs)
 
+            # reset compose failure state on a successful selection
             return {
                 "selection": sel,
                 "select_error": None,
-                "messages": [AIMessage(content="✅ Selection produced (12 tickers + sectors).")],
+                "messages": [AIMessage(content=f"✅ Selection produced ({STOCK_COUNT} tickers + sectors).")],
                 "llm_calls": state.get("llm_calls", 0) + 1,
+                "compose_error": None,
+                "compose_failures": 0,
             }
 
         except ValidationError as e:
             last_err = str(e)
 
-    # IMPORTANT: no fallback portfolio
     return {
         "selection": None,
         "select_error": last_err,
@@ -466,7 +739,11 @@ def select_node(state: GraphState) -> dict:
 def enrich_node(state: GraphState) -> dict:
     sel = state.get("selection")
     if not sel:
-        return {"messages": [AIMessage(content="❌ Cannot enrich because selection is missing.")], "enriched": None}
+        return {
+            "messages": [AIMessage(content="❌ Cannot enrich because selection is missing.")],
+            "enriched": None,
+            "enrich_missing_prices": None,
+        }
 
     enriched: dict = {}
     tool_messages: list[AnyMessage] = []
@@ -477,139 +754,394 @@ def enrich_node(state: GraphState) -> dict:
 
         news_json = ticker_news_tool.run(tkr)
         price_str = stock_price_tool.run(tkr)
+        profile_json = ticker_profile_tool.run(tkr)
 
-        # Store tool outputs as ToolMessages for audit/debug
         tm_news = ToolMessage(content=news_json, name="ticker_news_tool", tool_call_id=f"enrich-news-{tkr}")
         tm_price = ToolMessage(content=price_str, name="stock_price_tool", tool_call_id=f"enrich-price-{tkr}")
-        tool_messages.extend([tm_news, tm_price])
+        tm_prof = ToolMessage(content=profile_json, name="ticker_profile_tool", tool_call_id=f"enrich-profile-{tkr}")
+        tool_messages.extend([tm_news, tm_price, tm_prof])
 
         _dump(f"{tkr}_ticker_news", news_json, ".json")
         _dump(f"{tkr}_stock_price", price_str, ".txt")
+        _dump(f"{tkr}_profile", profile_json, ".json")
 
         last_close = _parse_last_close(price_str)
         news_items = _parse_news_items(news_json)
+
+        try:
+            profile = json.loads(profile_json or "{}")
+            if not isinstance(profile, dict):
+                profile = {}
+        except Exception:
+            profile = {}
 
         enriched[tkr] = {
             "ticker": tkr,
             "sector": sector,
             "last_close": last_close,
-            "news_items": news_items[:6],  # keep compact
+            "news_items": news_items[:6],
+            "profile": profile,
         }
 
-    # Detect missing prices and force revision loop
     missing_prices = [t for t, v in enriched.items() if v.get("last_close") is None]
     if missing_prices:
         msg = (
             "❌ Enrichment failed for these tickers (no last_close found). "
-            f"Will trigger revision: {missing_prices}"
+            f"Will trigger repair revise: {missing_prices}"
         )
         return {
             "enriched": enriched,
+            "enrich_missing_prices": missing_prices,
             "messages": tool_messages + [AIMessage(content=msg)],
         }
 
     return {
         "enriched": enriched,
-        "messages": tool_messages + [AIMessage(content="✅ Enrichment complete for all 12 tickers (news + last_close).")],
+        "enrich_missing_prices": None,
+        "messages": tool_messages + [AIMessage(content=f"✅ Enrichment complete for all {STOCK_COUNT} tickers (news + last_close + profile).")],
     }
 
 
 def compose_node(state: GraphState) -> dict:
+    print(">>> ENTER compose_node")
     enriched = state.get("enriched") or {}
-    if not enriched or len(enriched.keys()) != 12:
-        return {"proposal": None, "messages": [AIMessage(content="❌ Cannot compose proposal: enriched data missing or not 12 tickers.")]}
+    print(f">>> compose enriched type={type(enriched)} size={len(enriched) if hasattr(enriched,'__len__') else 'n/a'}")
+    if not enriched:
+        # count this as a compose failure cycle
+        cf = state.get("compose_failures", 0) + 1
+        err = "No enriched data to compose from."
+        return {
+            "proposal": None,
+            "compose_error": err,
+            "compose_failures": cf,
+            "messages": [AIMessage(content=f"❌ {err}")],
+            "llm_calls": state.get("llm_calls", 0) + 1,
+        }
 
-    # Build compact tool-backed context for the model
-    compact = []
+    if len(enriched) != STOCK_COUNT:
+        cf = state.get("compose_failures", 0) + 1
+        err = f"Enriched data is not {STOCK_COUNT} tickers (got {len(enriched)})."
+        return {
+            "proposal": None,
+            "compose_error": err,
+            "compose_failures": cf,
+            "messages": [AIMessage(content=f"❌ {err}")],
+            "llm_calls": state.get("llm_calls", 0) + 1,
+        }
+
+    payload_plans = [
+        {"max_news": 3, "max_urls": 3},
+        {"max_news": 2, "max_urls": 2},
+        {"max_news": 1, "max_urls": 1},
+    ]
+
+    structured = model.with_structured_output(
+        PortfolioProposal,
+        method="json_schema",
+        strict=False,
+        include_raw=False,
+    )
+
+    last_error = None
+
+    for plan in payload_plans:
+        payload, allowed_urls_map, titles_by_ticker = _build_compose_payload(
+            enriched=enriched,
+            max_news=plan["max_news"],
+            max_urls=plan["max_urls"],
+        )
+
+        hm = HumanMessage(
+            content=json.dumps(
+                {
+                    "universe": payload,
+                    "constraints": {
+                        "positions_must_equal": STOCK_COUNT,
+                        "max_source_urls_per_pick": 3,
+                        "allowed_urls_rule": "source_urls MUST be copied EXACTLY from allowed_urls for that ticker",
+                    },
+                },
+                ensure_ascii=False,
+            )
+        )
+
+        try:
+            print(">>> calling LLM for compose_node")
+            proposal = _invoke_with_backoff(
+                structured,
+                [SystemMessage(content=COMPOSE_SYSTEM), hm],
+                attempts=3,
+            )
+            print(">>> LLM call complete for compose_node")
+
+            # URL repair + strict enforcement against allowed_urls
+            for p in proposal.picks:
+                allowed = allowed_urls_map.get(p.ticker, set())
+                p.source_urls = _repair_urls(p.source_urls, allowed)
+
+                bad = [u for u in p.source_urls if u not in allowed]
+                if bad:
+                    raise ValueError(f"{p.ticker}: source_urls contains URLs not in allowed_urls: {bad}")
+
+            # Evidence validation: reasons must overlap with titles
+            ok, err = _validate_compose_evidence(
+                proposal=proposal,
+                allowed_urls=allowed_urls_map,
+                titles_by_ticker=titles_by_ticker,
+            )
+            if not ok:
+                raise ValueError(f"Evidence validation failed:\n{err}")
+
+            return {
+                "proposal": proposal,
+                "compose_error": None,
+                "compose_failures": 0,
+                "messages": [AIMessage(content="✅ PortfolioProposal composed (schema-valid + URL-valid + evidence-valid).")],
+                "llm_calls": state.get("llm_calls", 0) + 1,
+            }
+
+        except RETRIABLE_ERRORS as e:
+            last_error = f"{type(e).__name__}: {e}"
+            continue
+        except Exception as e:
+            last_error = f"{type(e).__name__}: {e}"
+            continue
+
+    # If we reach here, this compose_node call failed as a whole => increment compose_failures once
+    cf = state.get("compose_failures", 0) + 1
+    err = f"Failed to compose PortfolioProposal. Last error: {last_error}"
+    return {
+        "proposal": None,
+        "compose_error": err,
+        "compose_failures": cf,
+        "messages": [AIMessage(content=f"❌ {err}")],
+        "llm_calls": state.get("llm_calls", 0) + 1,
+    }
+
+
+def risk_node(state: GraphState) -> dict:
+    proposal = state.get("proposal")
+    enriched = state.get("enriched") or {}
+
+    if not proposal:
+        new_it = state.get("iteration", 0) + 1
+        msg = (
+            "Cannot run risk analysis because proposal is missing/invalid. "
+            f"(iteration={new_it}/{MAX_ITERATIONS})"
+        )
+        return {"risk_report": None, "iteration": new_it, "messages": [AIMessage(content=msg)]}
+
+    profiles_payload = []
     for tkr, v in enriched.items():
-        urls = [x.get("url") for x in (v.get("news_items") or []) if x.get("url")]
-        urls = [u for u in urls if isinstance(u, str)]
-        compact.append(
+        prof = v.get("profile", {}) or {}
+        profiles_payload.append(
             {
                 "ticker": tkr,
-                "sector": v.get("sector"),
-                "last_close": v.get("last_close"),
-                "top_news": v.get("news_items", [])[:4],
-                "allowed_urls": urls[:6],
+                "assigned_sector": v.get("sector"),
+                "profile_sector": prof.get("sector"),
+                "industry": prof.get("industry"),
+                "longName": prof.get("longName"),
             }
         )
 
-    payload = json.dumps(compact, ensure_ascii=False, indent=2)
-
-    structured = model.with_structured_output(PortfolioProposal, method="json_schema", strict=False, include_raw=False)
+    structured = model.with_structured_output(RiskReport, method="json_schema", strict=False, include_raw=False)
 
     last_err = None
-    for _ in range(3):
+    for _ in range(MAX_RISK_RETRIES):
         try:
-            proposal = structured.invoke(
-                [
-                    SystemMessage(content=COMPOSE_SYSTEM),
-                    HumanMessage(content=f"Tool-backed data for 12 tickers:\n{payload}\n\nProduce PortfolioProposal JSON now.")
-                    if not last_err
-                    else HumanMessage(content=f"Fix these errors and retry:\n{last_err}\n\nData:\n{payload}")
-                ]
+            hm = (
+                HumanMessage(
+                    content=(
+                        f"PortfolioProposal:\n{proposal.model_dump_json(indent=2)}\n\n"
+                        f"Company profiles (tool-backed):\n{json.dumps(profiles_payload, indent=2)}\n\n"
+                        "Return RiskReport JSON."
+                    )
+                )
+                if not last_err
+                else HumanMessage(
+                    content=(
+                        f"Fix these errors and retry:\n{last_err}\n\n"
+                        f"PortfolioProposal:\n{proposal.model_dump_json(indent=2)}\n\n"
+                        f"Company profiles:\n{json.dumps(profiles_payload, indent=2)}\n\n"
+                        "Return RiskReport JSON."
+                    )
+                )
             )
+
+            rr = structured.invoke([SystemMessage(content=RISK_SYSTEM), hm])
+
+            new_it = state.get("iteration", 0) + (0 if rr.approved else 1)
+
             return {
-                "proposal": proposal,
-                "messages": [AIMessage(content="✅ PortfolioProposal composed (schema-valid).")],
+                "risk_report": rr,
+                "iteration": new_it,
+                "messages": [AIMessage(content="✅ RiskReport produced.")],
                 "llm_calls": state.get("llm_calls", 0) + 1,
             }
         except ValidationError as e:
             last_err = str(e)
 
-    return {"proposal": None, "messages": [AIMessage(content=f"❌ Failed to compose a valid PortfolioProposal.\n{last_err}")]}
-
-
-def risk_node(state: GraphState) -> dict:
-    proposal = state.get("proposal")
-    if not proposal:
-        return {"risk_report": None, "messages": [AIMessage(content="Cannot run risk analysis because proposal is missing/invalid.")]}
-
-    structured = model.with_structured_output(RiskReport, method="json_schema", strict=False, include_raw=False)
-    rr = structured.invoke(
-        [
-            SystemMessage(content=RISK_SYSTEM),
-            HumanMessage(content=f"PortfolioProposal:\n{proposal.model_dump_json(indent=2)}\n\nReturn RiskReport JSON.")
-        ]
-    )
-    return {"risk_report": rr, "messages": [AIMessage(content="✅ RiskReport produced.")]}
+    return {
+        "risk_report": None,
+        "messages": [AIMessage(content=f"❌ Failed to produce a valid RiskReport.\n{last_err}")],
+        "llm_calls": state.get("llm_calls", 0) + 1,
+    }
 
 
 def revise_node(state: GraphState) -> dict:
     rr = state.get("risk_report")
     sel = state.get("selection")
-    if not rr or not sel:
-        return {"messages": [AIMessage(content="❌ Cannot revise: missing selection or risk_report.")]}
+    broken = state.get("enrich_missing_prices") or []
+    compose_error = state.get("compose_error")
 
-    structured = model.with_structured_output(PortfolioSelection, method="json_schema", strict=False, include_raw=False)
-    new_sel = structured.invoke(
-        [
-            SystemMessage(content=REVISE_SYSTEM),
-            HumanMessage(content=f"Current selection:\n{sel.model_dump_json(indent=2)}\n\nRisk report:\n{rr.model_dump_json(indent=2)}\n\nOutput NEW PortfolioSelection JSON.")
-        ]
-    )
-    return {"selection": new_sel, "messages": [AIMessage(content="🔁 Selection revised per risk feedback.")]}
+    if not sel:
+        return {"messages": [AIMessage(content="❌ Cannot revise: missing selection.")]}
+
+    structured_sel = model.with_structured_output(PortfolioSelection, method="json_schema", strict=False, include_raw=False)
+
+    # Case A: repair mode (enrich failure) -> replace only broken tickers
+    if not rr and broken:
+        last_err = None
+        for _ in range(MAX_REVISE_RETRIES):
+            try:
+                hm = (
+                    HumanMessage(
+                        content=(
+                            f"Current selection:\n{sel.model_dump_json(indent=2)}\n\n"
+                            f"Broken tickers (must be replaced): {broken}\n\n"
+                            "Output NEW PortfolioSelection JSON."
+                        )
+                    )
+                    if not last_err
+                    else HumanMessage(
+                        content=(
+                            f"Fix these errors and retry:\n{last_err}\n\n"
+                            f"Current selection:\n{sel.model_dump_json(indent=2)}\n\n"
+                            f"Broken tickers: {broken}\n\n"
+                            "Output NEW PortfolioSelection JSON."
+                        )
+                    )
+                )
+                new_sel = structured_sel.invoke([SystemMessage(content=REPAIR_SYSTEM), hm])
+                return {
+                    "selection": new_sel,
+                    "enriched": None,
+                    "proposal": None,
+                    "risk_report": None,
+                    "compose_error": None,
+                    "compose_failures": 0,
+                    "enrich_missing_prices": None,
+                    "messages": [AIMessage(content="🔧 Selection repaired (replaced broken tickers).")],
+                    "llm_calls": state.get("llm_calls", 0) + 1,
+                }
+            except ValidationError as e:
+                last_err = str(e)
+
+        return {"messages": [AIMessage(content=f"❌ Repair revise failed.\n{last_err}")]}
+
+    # Case B: normal risk-driven revise
+    if rr:
+        last_err = None
+        for _ in range(MAX_REVISE_RETRIES):
+            try:
+                hm = (
+                    HumanMessage(
+                        content=(
+                            f"Current selection:\n{sel.model_dump_json(indent=2)}\n\n"
+                            f"Risk report:\n{rr.model_dump_json(indent=2)}\n\n"
+                            "Output NEW PortfolioSelection JSON."
+                        )
+                    )
+                    if not last_err
+                    else HumanMessage(
+                        content=(
+                            f"Fix these errors and retry:\n{last_err}\n\n"
+                            f"Current selection:\n{sel.model_dump_json(indent=2)}\n\n"
+                            f"Risk report:\n{rr.model_dump_json(indent=2)}\n\n"
+                            "Output NEW PortfolioSelection JSON."
+                        )
+                    )
+                )
+                new_sel = structured_sel.invoke([SystemMessage(content=REVISE_SYSTEM), hm])
+                return {
+                    "selection": new_sel,
+                    "enriched": None,
+                    "proposal": None,
+                    "risk_report": None,
+                    "compose_error": None,
+                    "compose_failures": 0,
+                    "enrich_missing_prices": None,
+                    "messages": [AIMessage(content="🔁 Selection revised per risk feedback.")],
+                    "llm_calls": state.get("llm_calls", 0) + 1,
+                }
+            except ValidationError as e:
+                last_err = str(e)
+
+        return {"messages": [AIMessage(content=f"❌ Risk revise failed.\n{last_err}")]}
+
+    # Case C: compose failed -> reselect to break the cycle
+    if compose_error:
+        last_err = None
+        for _ in range(SELECT_INTERNAL_RETRIES):
+            try:
+                msgs = [SystemMessage(content=RESELECT_SYSTEM)]
+                msgs.append(
+                    HumanMessage(
+                        content=(
+                            "Previous attempt could not produce a valid PortfolioProposal from headlines.\n"
+                            f"Compose error:\n{compose_error}\n\n"
+                            "Pick a fresh 12-ticker PortfolioSelection.\n"
+                            "Output ONLY valid PortfolioSelection JSON."
+                        )
+                    )
+                )
+                new_sel = structured_sel.invoke(msgs)
+
+                return {
+                    "selection": new_sel,
+                    "enriched": None,
+                    "proposal": None,
+                    "risk_report": None,
+                    "compose_error": None,
+                    "compose_failures": 0,
+                    "enrich_missing_prices": None,
+                    "messages": [AIMessage(content="🔄 Reselecting portfolio due to compose/evidence failures.")],
+                    "llm_calls": state.get("llm_calls", 0) + 1,
+                }
+            except ValidationError as e:
+                last_err = str(e)
+
+        return {"messages": [AIMessage(content=f"❌ Reselect after compose failure failed.\n{last_err}")]}
+
+    return {"messages": [AIMessage(content="❌ Cannot revise: missing risk_report, no broken tickers, and no compose_error.")]}
 
 
 def route_after_enrich(state: GraphState) -> Literal["compose", "revise"]:
     enriched = state.get("enriched") or {}
-    if len(enriched.keys()) != 12:
+    if len(enriched.keys()) != STOCK_COUNT:
         return "revise"
-    missing_prices = [t for t, v in enriched.items() if v.get("last_close") is None]
-    if missing_prices:
+    if state.get("enrich_missing_prices"):
         return "revise"
     return "compose"
+
+
+def route_after_compose(state: GraphState) -> Literal["risk", "revise", "fail"]:
+    if state.get("proposal") is not None:
+        return "risk"
+    if state.get("compose_failures", 0) >= MAX_COMPOSE_FAILURE_CYCLES:
+        return "fail"
+    return "revise"
 
 
 def route_after_risk(state: GraphState) -> Literal["end", "revise"]:
     rr = state.get("risk_report")
     it = state.get("iteration", 0)
 
+    if it >= MAX_ITERATIONS:
+        return "end"
     if not rr:
         return "revise"
     if rr.approved:
-        return "end"
-    if it >= MAX_ITERATIONS:
         return "end"
     if rr.required_remove:
         return "revise"
@@ -639,6 +1171,24 @@ def select_fail_node(state: GraphState) -> dict:
     }
 
 
+def fail_node(state: GraphState) -> dict:
+    err = state.get("compose_error") or "Unknown compose error"
+    cf = state.get("compose_failures", 0)
+    return {
+        "messages": [
+            AIMessage(
+                content=(
+                    "🛑 Stopping run: could not compose a valid PortfolioProposal from headlines "
+                    f"after {cf} compose-failure cycle(s).\n\n"
+                    "Most recent compose/evidence error:\n"
+                    f"{err}\n\n"
+                    "Tip: Either relax evidence rules further, increase headline count, or switch to a news source "
+                    "with richer/ticker-specific titles."
+                )
+            )
+        ]
+    }
+
 
 # -----------------------------
 # Build graph
@@ -651,6 +1201,7 @@ builder.add_node("compose", compose_node)
 builder.add_node("risk", risk_node)
 builder.add_node("revise", revise_node)
 builder.add_node("select_fail", select_fail_node)
+builder.add_node("fail", fail_node)
 
 builder.add_edge(START, "select")
 builder.add_conditional_edges(
@@ -663,16 +1214,22 @@ builder.add_conditional_edges(
     },
 )
 builder.add_edge("select_fail", END)
+
 builder.add_conditional_edges("enrich", route_after_enrich, ["compose", "revise"])
-builder.add_edge("compose", "risk")
+
+builder.add_conditional_edges(
+    "compose",
+    route_after_compose,
+    {"risk": "risk", "revise": "revise", "fail": "fail"},
+)
+builder.add_edge("fail", END)
+
 builder.add_conditional_edges(
     "risk",
     route_after_risk,
-    {
-        "revise": "revise",
-        "end": END,
-    },
+    {"revise": "revise", "end": END},
 )
+
 builder.add_edge("revise", "enrich")
 
 checkpointer = InMemorySaver()
@@ -686,7 +1243,7 @@ if __name__ == "__main__":
     config = {"configurable": {"thread_id": "stock-ai-trader-dev"}}
 
     init_state: GraphState = {
-        "messages": [HumanMessage(content="Build a 12-stock portfolio with tool-backed reasons and risk loop.")],
+        "messages": [HumanMessage(content=f"Build a {STOCK_COUNT}-stock portfolio with tool-backed reasons and risk loop.")],
         "llm_calls": 0,
         "iteration": 0,
         "selection": None,
@@ -695,16 +1252,14 @@ if __name__ == "__main__":
         "risk_report": None,
         "select_attempts": 0,
         "select_error": None,
+        "enrich_missing_prices": None,
+        "compose_error": None,
+        "compose_failures": 0,
     }
 
     for event in graph.stream(init_state, config=config, stream_mode="updates"):
         for node_name, payload in event.items():
             print(f"\n--- NODE: {node_name} ---")
-
-            # Update iteration counter whenever risk completes and is not approved
-            if node_name == "risk":
-                # we bump iteration in main loop by reading checkpoint state later
-                pass
 
             msgs = payload.get("messages", [])
             for m in msgs:
@@ -714,16 +1269,6 @@ if __name__ == "__main__":
                 elif isinstance(m, AIMessage):
                     print(f"AIMessage: (len={len(m.content or '')})")
                     _print_with_truncation(m.content or "", PRINT_MAX_CHARS)
-
-        # bump iteration after each risk evaluation if not approved
-        out = graph.get_state(config)
-        rr = out.values.get("risk_report")
-        it = out.values.get("iteration", 0)
-        if rr and not rr.approved:
-            # update checkpointed state by emitting a message that increments iteration logically
-            # (simple approach: store in memory via another run; minimal here, so we just print)
-            # If you want iteration persisted, add an explicit node to increment it.
-            pass
 
     out = graph.get_state(config)
     sel = out.values.get("selection")

@@ -212,3 +212,5 @@ __marimo__/
 # Application specific ignores
 tool_dumps
 tool_dumps/*
+
+.DS_Store

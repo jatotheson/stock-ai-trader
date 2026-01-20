@@ -1,0 +1,7 @@
+python-dotenv
+feedparser
+yfinance
+pydantic
+langchain-core
+langchain-openai
+langgraph
