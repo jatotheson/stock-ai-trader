@@ -1,0 +1,886 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	select(select)
+	enrich(enrich)
+	compose(compose)
+	risk(risk)
+	revise(revise)
+	select_fail(select_fail)
+	fail(fail)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> select;
+	compose -.-> fail;
+	compose -.-> revise;
+	compose -.-> risk;
+	enrich -.-> compose;
+	enrich -.-> revise;
+	revise --> enrich;
+	risk -. &nbsp;end&nbsp; .-> __end__;
+	risk -.-> revise;
+	select -.-> enrich;
+	select -. &nbsp;fail&nbsp; .-> select_fail;
+	fail --> __end__;
+	select_fail --> __end__;
+	select -.-> select;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+
+
+---
+
+
+--- NODE: select ---
+AIMessage: (len=44)
+✅ Selection produced (12 tickers + sectors).
+
+--- NODE: enrich ---
+Tool 'ticker_news_tool' returned: (len=4145)
+[{"title": "Jim Cramer Reveals Why Apple (AAPL) Stock is Struggling - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1SdFVoRUQ3WjRST21saXpCVkF0QzRuaHFXWE4tdy1KSTdIWWI1aHJLSE56WjljblA4ejJmQXpEQXRBS0JoazFKUmFNVlJaN1V1aUlTaXZRQUF4bFpYOFc4N2txRFFtUFlyelZET3BOVkY4UTBkdzFzRERDRmlZVDg?oc=5", "source": "Yahoo Finance", "published": "Sat, 24 Jan 2026 15:59:44 GMT"}, {"title": "Can Apple Stock Reach $350 in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPSU1LSWdOaUI0NVJFYWQ0MzRtZW9hV0gza3ZnWkliWm1CaUFGNFU0UFpjTUVpc3dqMW42Rm9NU09vZ193b1c2N09EQjV0TlhrN1JZd0tmNEEyd1p6YWJMQmh1SWl6X3gtZ1dCNUx6ajdPOGVIS1BVTUZac2cyVmNOZ3FB?oc=5", "source": "The Motley Fool", "published": "Mon, 19 Jan 2026 18:00:00 GMT"}, {"title": "Why Apple’s Sell-Off May Be Overdone Right Before Earnings - MarketBeat", "url": "https://news.google.com/rss/articles/CBMimw
+... [truncated for display] (len=4145)
+Tool 'stock_price_tool' returned: (len=23)
+AAPL last close: 248.04
+Tool 'ticker_profile_tool' returned: (len=132)
+{"ticker": "AAPL", "longName": "Apple Inc.", "sector": "Technology", "industry": "Consumer Electronics", "marketCap": 3665126490112}
+Tool 'ticker_news_tool' returned: (len=4618)
+[{"title": "Microsoft (MSFT) Stock Is Up, What You Need To Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5hM2d5QUVNa0xPNlp2QmZucVJldkJjOF9PVGF1N0RsNzFzQW5FYTA3WDVNZjFyNXNwY3dOVmd2OWhJOTAtbFZnczF5ZlVRWG5oVEU3OWpvaXpyX2ZRU184eURvUVhibDNHLTNXYTE1eUFUTFI4bE9LTUdOdw?oc=5", "source": "Yahoo Finance", "published": "Fri, 23 Jan 2026 19:55:50 GMT"}, {"title": "Why Microsoft Stock Popped Friday - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNMEJIX0ZqTk5lZmxYMDZzRDZKbTNKX0VweG1UOEFXTjk2Vmd4RHNsa01ySDY0eUM0cTZYdmhaZUhCXzNTa0VCd1l1djFuUlBBbV8yWi1GZTY5b210czZCc3NLZmRTUGtkeVBCUzNZdzVORnVnVUh1anA2bnJOT2EzNW1R?oc=5", "source": "The Motley Fool", "published": "Fri, 23 Jan 2026 18:05:00 GMT"}, {"title": "Assessing Whether Microsoft (MSFT) Is Undervalued After Recent Share Price Weakness - simplywall.st", "url": "https://news.google.com/rs
+... [truncated for display] (len=4618)
+Tool 'stock_price_tool' returned: (len=23)
+MSFT last close: 465.95
+Tool 'ticker_profile_tool' returned: (len=148)
+{"ticker": "MSFT", "longName": "Microsoft Corporation", "sector": "Technology", "industry": "Software - Infrastructure", "marketCap": 3463484014592}
+Tool 'ticker_news_tool' returned: (len=4799)
+[{"title": "Why Google stock is on fire in 2026 - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNOGI4SDVmWW5XaTQyOWt4T2pldlFXZWYzZTdtQXpWWThCbmNOV1VWMHY2Nk0tdzlUS2JJTUNVUzdudmFHQ2EtUTRnazM3WWhkYUo1Qi1jckxFTy1IRENweEptVHlIM29rTWNSbHlDWDRmUEJMQ3Myem5oY1BrbWRCbmt4Y2xKLW92?oc=5", "source": "Yahoo Finance", "published": "Wed, 14 Jan 2026 08:00:00 GMT"}, {"title": "Google Stock Is Up 65%: What’s Driving This Rally? - Forbes", "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQeERPSnk5R0luMWh2Y1g3emhueXpySnE4REhjWTdFMFlhWUxGVUd3aldRaURlN3VZS05uZF9wYTN6aUFSczl6aFUtNWJhRlVWckJmWms3QVRUeENZSmxncXRsMkRWZnpteUE0M0IyNkpkNkZjSXZrWkVyODFzU19LY0czbXBJTnF5V1F5SUFVR0FCeUNDLXlIV1Fydnc3eXNhY291S2hZTW8?oc=5", "source": "Forbes", "published": "Wed, 21 Jan 2026 14:23:11 GMT"}, {"title": "A Once-in-a-Decade Investment Opportunity: 1 Magnificent Artificial Intelligence (AI
+... [truncated for display] (len=4799)
+Tool 'stock_price_tool' returned: (len=24)
+GOOGL last close: 327.93
+Tool 'ticker_profile_tool' returned: (len=158)
+{"ticker": "GOOGL", "longName": "Alphabet Inc.", "sector": "Communication Services", "industry": "Internet Content & Information", "marketCap": 3971928031232}
+Tool 'ticker_news_tool' returned: (len=5163)
+[{"title": "Why Nvidia (NVDA) Stock Is Down Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9zU3ZrdlFiM2NiOVM3QVVkUFZUck9CZEx2YTZVUDRmX1R1MlZjTlBLQmxCSG1lVnFJa2dGQXJ0cHRHOGp0LXFJZ3BYV3Q5VHFqejFrcUw1NXZKc1c3Mnk5dEExN2M1ZUNoYUlhbXRMSEd4bHZiUmg5Uk5IRm0?oc=5", "source": "Yahoo Finance", "published": "Tue, 20 Jan 2026 20:45:42 GMT"}, {"title": "Stocks making the biggest moves premarket: Nvidia, J.B. Hunt, 3M, Micron & more - CNBC", "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNcFR4Q0xHTDBudmQxUUMyZWtUZnF1RkxJLUpwRmtvTDVuTkg1UnhTejJWVXRkX3ZRNFpyb25qblV3U2hlLU1CSnFGb051VDBzbTQtSjhVcDFSQ2JGOS1uWmRxeENBV2kwbzlkYlpyOXlUc3VPUGw1UFFSRW5uY2hQWFNYMG4zeEo1ZmhjWnJhS3hnczhZUFg5ZFVxZw?oc=5", "source": "CNBC", "published": "Tue, 20 Jan 2026 12:36:19 GMT"}, {"title": "Nvidia Stock Gains. Why It Just Got a China Chips Boost. - Barron's", "url": "https://news.
+... [truncated for display] (len=5163)
+Tool 'stock_price_tool' returned: (len=23)
+NVDA last close: 187.67
+Tool 'ticker_profile_tool' returned: (len=134)
+{"ticker": "NVDA", "longName": "NVIDIA Corporation", "sector": "Technology", "industry": "Semiconductors", "marketCap": 4569201377280}
+Tool 'ticker_news_tool' returned: (len=4336)
+[{"title": "Amazon (AMZN) Stock Falls Amid Market Uptick: What Investors Need to Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBXc094SDV1RkpCdXBYMFBVQi1JcFJYYXBTYUVsczhWWG9INUpnbTg1MTZGb2tVVVVCZ3BzTFN6Z0hDd3lUYkVLWWRGS1kya19MTkp6Mk40YldRSGxnQlV6VTNka1JET3FaQ0xORjNUQ0Y3WHFMVDltRGg4X1NTbVE?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "3 Things to Know About Amazon Stock Before You Buy - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxORGxwOGM3dzJGeHBYUEZ1STZyYmtOZlhDTDBMcFZEU2M3MTBXemVJNzZ6RjQwalBtZmh6QXlCRXk3MUVVVWJYMFFrZ2diaWhVdjhvVkhLQ2NPaWhBSlU5NmJ4Wm15YnIzSDBxcVlzcHNyYUh1UHlSQjlNanloRU12clFYQ0diYVIzbVJGT3IzVzlsME9SWnQ3eQ?oc=5", "source": "The Motley Fool", "published": "Fri, 19 Dec 2025 08:00:00 GMT"}, {"title": "Amazon And These Two Stocks Are Analyst's Top Picks With 'Resi
+... [truncated for display] (len=4336)
+Tool 'stock_price_tool' returned: (len=23)
+AMZN last close: 239.16
+Tool 'ticker_profile_tool' returned: (len=140)
+{"ticker": "AMZN", "longName": "Amazon.com, Inc.", "sector": "Consumer Cyclical", "industry": "Internet Retail", "marketCap": 2556672081920}
+Tool 'ticker_news_tool' returned: (len=4413)
+[{"title": "How Two Rivals Undercut J&J's Beat And Big Guidance - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOeXFRaGpKTS1jWWgzTmp2eGRqZy1xOHg3dU02cWU2TTRiYTJ0ZThfOGxOSjFmb2I5ZGJ0anhweDhPUUhHTGw4QXFBazU1bXBJcjZIQnhlb3F3bHV2N1lBZ0tNOG1KRFRaOXhDUlBPaFpYNEJLWk96dlVvUWpJUkptc0NsaTZNVkpaVU1xVG1iQ18zMjg?oc=5", "source": "Investor's Business Daily", "published": "Thu, 22 Jan 2026 00:02:00 GMT"}, {"title": "Johnson & Johnson forecasts 2026 profit above Wall Street estimates - CNBC", "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1JT0gwMEJNTDN3aDNUMGROYkdDakN2ZDVITmpsSmdtSm9KTWh2X21mS093THFkLUJRbGZ5Z2hPX3VkVlBnR0gtMHppcVdIdER4bHdTX1pHZDRZSWFMNWNKWm5lOGd6c1Jfc082NW1RX0Qza2s3WmVR0gF8QVVfeXFMUHQyb0lJcWpmWXI4eGhOZ2xyVTFUMUhVMG10TURHcms0MENlNFdBVDZTZjZQczhHZ2dnR0MyTWVzUjdlWVNXaEc4TlM5ZUtldldqUHNXbHFxUE1NWDJlUFpkZGNtQ1JkWVgxME1naERFc3NodGg5T1dDeF9
+... [truncated for display] (len=4413)
+Tool 'stock_price_tool' returned: (len=22)
+JNJ last close: 220.14
+Tool 'ticker_profile_tool' returned: (len=145)
+{"ticker": "JNJ", "longName": "Johnson & Johnson", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 530382225408}
+Tool 'ticker_news_tool' returned: (len=4122)
+[{"title": "Pfizer's Stock Just Dropped 6%. Can the Pharmaceutical Giant Bounce Back in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQS3FQTVYxbExXSmJzVnlITlluVUhVVWZ5R0R2S2syMGpWY0R5X1BJa1lhdGhpa0JtSDQ2RnA3UFJiZ19XYmYwYl83T0Z1UXB3STBkY1Y3ZjhrVExFWUM0cFFiTU43dXR3V3FVbWJWa2VlQzd4dlBvWTRrYmNRSFpUU0t3bWh3aDdRcTRLUjd0Y21zZ2hPSUdFXw?oc=5", "source": "The Motley Fool", "published": "Thu, 08 Jan 2026 08:00:00 GMT"}, {"title": "Why Pfizer (PFE) Stock Is Sliding Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9KcVZyeHZHa0h6X3p0dzFVWWZqZ1J4Skw5OEtXR1IwZGVrNDBTanpJQU9ic2ZJcGQxeW5nRTV6WDdjd2NockI0SFFOWHBHaWZON1daSVpqVTJIVkNlUkdNS0FaVzlPTHM0X1lSbWxObFM3RF84RkFrbGE2RQ?oc=5", "source": "Yahoo Finance", "published": "Tue, 16 Dec 2025 08:00:00 GMT"}, {"title": "Why Wall Street Gave Up on Pfizer—and Why That May Be a Mistake - Mark
+... [truncated for display] (len=4122)
+Tool 'stock_price_tool' returned: (len=21)
+PFE last close: 25.65
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "PFE", "longName": "Pfizer Inc.", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 145838407680}
+Tool 'ticker_news_tool' returned: (len=4962)
+[{"title": "Exxon Mobil (XOM) Laps the Stock Market: Here's Why - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5LSGQzMlVYYjVGY3p5Nm9xdjhsU2M4djJObzZFYTR1SGN2SXg4NmdMSllJZ1Y0cEdSSkNUWk9SeWs0WkRaM3lBYzV6SS0yRmlzNTVMVkVuTXpqclFqSVpXUkZpZUgwVlRBU3lCTGFDNTRKOXZSdUVvVFpqX3g?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "1 Top Energy Stock You Can Confidently Buy and Hold Through 2030 and Beyond - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUmctb3RsN3VNdE9ydU5JX19JTEZmd3JMemFrTWRULUIyNm83emVDbnRBZmJXQmZSb21EUVpkd3BFcHluNVNuQnpXTDNkNjZXdWlOUjRLUG9tbHg0cGRuQ1Z1THp3RGxMZDJxVkF1ZXQ5cjRPWTJFbDducnZ4MTl6STJDOUctWGpPRUFsejA5cy1obUFyamh5Mw?oc=5", "source": "The Motley Fool", "published": "Tue, 30 Dec 2025 08:00:00 GMT"}, {"title": "Chevron, Exxon and SLB Stocks Are Surging but Oil Prices Are Ha
+... [truncated for display] (len=4962)
+Tool 'stock_price_tool' returned: (len=22)
+XOM last close: 134.97
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "XOM", "longName": "Exxon Mobil Corporation", "sector": "Energy", "industry": "Oil & Gas Integrated", "marketCap": 575410470912}
+Tool 'ticker_news_tool' returned: (len=4736)
+[{"title": "Can Chevron Stock Hit $205 in 2026? - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9fVkRiZlRwTVBNMVoxQmt0UE80Q0J5bHF4MVJIUjlSU0hNZWdVY3JZa2NOOVQ5dE1zNTVkSXp5aUNLZVdwLUFSRlROd1ZsRDhwSWgtdXkydi11Q29sN0tmbExPNExlQVlGRnFyQ09pMTFPZTh0Vm9OOWgwVDk?oc=5", "source": "Yahoo Finance", "published": "Sat, 10 Jan 2026 08:00:00 GMT"}, {"title": "3 Reasons to Buy Chevron Stock Like There's No Tomorrow - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPd1JMSmItZGJMeFdZYkRTSGJrT2ZYY1VjWEN6U2FqeDh3VlJ3U0s5eW1VUkNmN1RQdnlPNDFObExBSHdxTTFFc3JLMnpxTkQwUWpDalctZHJfY2sxMG9ySU0yODkxUDhiU3paUjRzTkU2Q3ZSajVDdlJaVDR6cDRJaGlqR1dJNmRtWm5KWWhtV1BrZw?oc=5", "source": "The Motley Fool", "published": "Thu, 22 Jan 2026 17:35:00 GMT"}, {"title": "What the Capture of Venezuela’s Maduro’s Means for Chevron Stock - Barron's", "url": "https://news.google.c
+... [truncated for display] (len=4736)
+Tool 'stock_price_tool' returned: (len=22)
+CVX last close: 166.72
+Tool 'ticker_profile_tool' returned: (len=135)
+{"ticker": "CVX", "longName": "Chevron Corporation", "sector": "Energy", "industry": "Oil & Gas Integrated", "marketCap": 335911190528}
+Tool 'ticker_news_tool' returned: (len=4964)
+[{"title": "JPMorgan stock will bounce back, Jim Cramer says - CNBC", "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOR0pjc1o1T1hnTGQtMG5iMDNRVHVjbERKN1NYQldtelR2UDdJQ0FPekF6QV9lMVk2VU94NUkzNW91UXl3WGNPOXNaSG5qTDR0MWppbnVqZ0RPd2RBcFptdlpuLVFkbVRfR09KaUFCVXpPYzlUOXYyeDNhdGVmT1d3U0lfSWVFalhOdHZtNNIBkgFBVV95cUxOWFJLOGphaVpRT1hQMnR0dERQT0Jfa1VSNm85U0lJTExRUG5nQ2VMNWZwcWFYOFNHcEZNUGtyVWtIdnlNUnpIUEtpOFRwUXBRcHpUZ25QTTFxbjI2SWIySEZpSW9QZEVVSV9SbHhXTVpRMmVWbjVKem9hMkMwcmZkZ3l2VjJaQlhOOTBZVXlkX3hxUQ?oc=5", "source": "CNBC", "published": "Tue, 13 Jan 2026 08:00:00 GMT"}, {"title": "JPMorgan profit beats estimates on trading boom, shares hit by weaker investment banking - Reuters", "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPV0JfSVhjd2lQSXNfZFcwS0tlNW9sOFhhUFRPNXhmNnJwTlBMWDZzV1VDRkRCRWJTV2NId0xkRW1taVgwc0RLSlBiN3d4RkhNMmgwUW1RUUJjSUpWYWZKRGFuRUNkT0E5SmI0SlpvVnlMRnV5U
+... [truncated for display] (len=4964)
+Tool 'stock_price_tool' returned: (len=22)
+JPM last close: 297.72
+Tool 'ticker_profile_tool' returned: (len=147)
+{"ticker": "JPM", "longName": "JPMorgan Chase & Co.", "sector": "Financial Services", "industry": "Banks - Diversified", "marketCap": 810471915520}
+Tool 'ticker_news_tool' returned: (len=4221)
+[{"title": "Why Visa (V) Stock Is Trading Up Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5RWW9yaWRHRTRDQy1ycGN2SjA3eTBVVTVCOHhBenBwQkVPVVRXaWZ6RnJpRUJzenFfN19FWm85dWVldnJvb2lPMkkzUG9WLWZaMTB0MHVHZjh1d0lMcDRBMnFVUUFtZmxrckEzUnNnYmNhRkxEeU9CNnlB?oc=5", "source": "Yahoo Finance", "published": "Thu, 11 Dec 2025 08:00:00 GMT"}, {"title": "Visa (NYSE: V) Stock Price Prediction and Forecast 2026-2030 (Jan 2026) - 24/7 Wall St.", "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxObDZHaWt5VjUwdzE2WFZiN2p3S2pNb01ndnJHMGlsWHdyWnJuTjhrQ1FvNFpkOXVKNEZ0R2sxNGU3QXZjVC14UHRFSjNKUlVmVDktVW5FLTlfWDRqaXlkd19lUlBiTVQ1dnlrUG5FbDZTRHIxV3J5M25iOEhLZWZoOGdEN25QTnphX0w0bG1PN3dzX2Z0?oc=5", "source": "24/7 Wall St.", "published": "Thu, 01 Jan 2026 08:00:00 GMT"}, {"title": "Visa Stock Upgraded To Buy On Upside Potential, Stablecoin Prospects - Investor's Business Da
+... [truncated for display] (len=4221)
+Tool 'stock_price_tool' returned: (len=20)
+V last close: 326.18
+Tool 'ticker_profile_tool' returned: (len=130)
+{"ticker": "V", "longName": "Visa Inc.", "sector": "Financial Services", "industry": "Credit Services", "marketCap": 629493858304}
+Tool 'ticker_news_tool' returned: (len=4685)
+[{"title": "3 Reasons to Buy Berkshire Hathaway Stock Like There's No Tomorrow - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNbnFpVVlpVjFMOVJaS3lVWEpYeFNMb3FhclNZelY1d1RObTdZS2tGNVZKWFo4bDdQU2EzV0d1d3RlRVhmWkJYUEhmTUtRSXBNTVAwTmt3ZWllZmhvMzlVWXJfZXFUMWFRNkY3UW5HaGplN1ZUWHdtM1BWSWxHbWxZOXRYcVhXUVBCY1RBOQ?oc=5", "source": "The Motley Fool", "published": "Wed, 21 Jan 2026 20:00:00 GMT"}, {"title": "Is Berkshire Hathaway (BRK.B) Still Offering Value After Strong Multi‑Year Gains? - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPeHVqYm9pRmY4SUZ5ME5OMC15Szl1SW1hWTRUdHlTakwyamlzU0QwVDhjWWtXSFEwcVVHSDFhWWZJY1I0UHA5WGVpeFg1bzZSNDdZV2VIbGppWVV0SG5XREF6Rno0RlYxMlJvY3lOTjZDR3Q5WGhDV2xlUHVPdV9qQnBB?oc=5", "source": "Yahoo Finance", "published": "Sun, 11 Jan 2026 08:00:00 GMT"}, {"title": "Is Berkshire Hathaway (BRK.B) Offering A Compelli
+... [truncated for display] (len=4685)
+Tool 'stock_price_tool' returned: (len=24)
+BRK-B last close: 478.97
+Tool 'ticker_profile_tool' returned: (len=157)
+{"ticker": "BRK-B", "longName": "Berkshire Hathaway Inc.", "sector": "Financial Services", "industry": "Insurance - Diversified", "marketCap": 1033298640896}
+AIMessage: (len=71)
+✅ Enrichment complete for all 12 tickers (news + last_close + profile).
+>>> ENTER compose_node
+>>> compose enriched type=<class 'dict'> size=12
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+
+--- NODE: compose ---
+AIMessage: (len=73)
+✅ PortfolioProposal composed (schema-valid + URL-valid + evidence-valid).
+
+--- NODE: risk ---
+AIMessage: (len=22)
+✅ RiskReport produced.
+
+--- NODE: revise ---
+AIMessage: (len=38)
+🔁 Selection revised per risk feedback.
+
+--- NODE: enrich ---
+Tool 'ticker_news_tool' returned: (len=4539)
+[{"title": "Microsoft (MSFT) Stock Is Up, What You Need To Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5hM2d5QUVNa0xPNlp2QmZucVJldkJjOF9PVGF1N0RsNzFzQW5FYTA3WDVNZjFyNXNwY3dOVmd2OWhJOTAtbFZnczF5ZlVRWG5oVEU3OWpvaXpyX2ZRU184eURvUVhibDNHLTNXYTE1eUFUTFI4bE9LTUdOdw?oc=5", "source": "Yahoo Finance", "published": "Fri, 23 Jan 2026 19:55:50 GMT"}, {"title": "Why Microsoft Stock Popped Friday - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNMEJIX0ZqTk5lZmxYMDZzRDZKbTNKX0VweG1UOEFXTjk2Vmd4RHNsa01ySDY0eUM0cTZYdmhaZUhCXzNTa0VCd1l1djFuUlBBbV8yWi1GZTY5b210czZCc3NLZmRTUGtkeVBCUzNZdzVORnVnVUh1anA2bnJOT2EzNW1R?oc=5", "source": "The Motley Fool", "published": "Fri, 23 Jan 2026 18:05:00 GMT"}, {"title": "Assessing Whether Microsoft (MSFT) Is Undervalued After Recent Share Price Weakness - simplywall.st", "url": "https://news.google.com/rs
+... [truncated for display] (len=4539)
+Tool 'stock_price_tool' returned: (len=23)
+MSFT last close: 465.95
+Tool 'ticker_profile_tool' returned: (len=148)
+{"ticker": "MSFT", "longName": "Microsoft Corporation", "sector": "Technology", "industry": "Software - Infrastructure", "marketCap": 3463484014592}
+Tool 'ticker_news_tool' returned: (len=5163)
+[{"title": "Why Nvidia (NVDA) Stock Is Down Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9zU3ZrdlFiM2NiOVM3QVVkUFZUck9CZEx2YTZVUDRmX1R1MlZjTlBLQmxCSG1lVnFJa2dGQXJ0cHRHOGp0LXFJZ3BYV3Q5VHFqejFrcUw1NXZKc1c3Mnk5dEExN2M1ZUNoYUlhbXRMSEd4bHZiUmg5Uk5IRm0?oc=5", "source": "Yahoo Finance", "published": "Tue, 20 Jan 2026 20:45:42 GMT"}, {"title": "Stocks making the biggest moves premarket: Nvidia, J.B. Hunt, 3M, Micron & more - CNBC", "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNcFR4Q0xHTDBudmQxUUMyZWtUZnF1RkxJLUpwRmtvTDVuTkg1UnhTejJWVXRkX3ZRNFpyb25qblV3U2hlLU1CSnFGb051VDBzbTQtSjhVcDFSQ2JGOS1uWmRxeENBV2kwbzlkYlpyOXlUc3VPUGw1UFFSRW5uY2hQWFNYMG4zeEo1ZmhjWnJhS3hnczhZUFg5ZFVxZw?oc=5", "source": "CNBC", "published": "Tue, 20 Jan 2026 12:36:19 GMT"}, {"title": "Nvidia Stock Gains. Why It Just Got a China Chips Boost. - Barron's", "url": "https://news.
+... [truncated for display] (len=5163)
+Tool 'stock_price_tool' returned: (len=23)
+NVDA last close: 187.67
+Tool 'ticker_profile_tool' returned: (len=134)
+{"ticker": "NVDA", "longName": "NVIDIA Corporation", "sector": "Technology", "industry": "Semiconductors", "marketCap": 4569201377280}
+Tool 'ticker_news_tool' returned: (len=4316)
+[{"title": "Amazon (AMZN) Stock Falls Amid Market Uptick: What Investors Need to Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBXc094SDV1RkpCdXBYMFBVQi1JcFJYYXBTYUVsczhWWG9INUpnbTg1MTZGb2tVVVVCZ3BzTFN6Z0hDd3lUYkVLWWRGS1kya19MTkp6Mk40YldRSGxnQlV6VTNka1JET3FaQ0xORjNUQ0Y3WHFMVDltRGg4X1NTbVE?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "3 Things to Know About Amazon Stock Before You Buy - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxORGxwOGM3dzJGeHBYUEZ1STZyYmtOZlhDTDBMcFZEU2M3MTBXemVJNzZ6RjQwalBtZmh6QXlCRXk3MUVVVWJYMFFrZ2diaWhVdjhvVkhLQ2NPaWhBSlU5NmJ4Wm15YnIzSDBxcVlzcHNyYUh1UHlSQjlNanloRU12clFYQ0diYVIzbVJGT3IzVzlsME9SWnQ3eQ?oc=5", "source": "The Motley Fool", "published": "Fri, 19 Dec 2025 08:00:00 GMT"}, {"title": "Amazon And These Two Stocks Are Analyst's Top Picks With 'Resi
+... [truncated for display] (len=4316)
+Tool 'stock_price_tool' returned: (len=23)
+AMZN last close: 239.16
+Tool 'ticker_profile_tool' returned: (len=140)
+{"ticker": "AMZN", "longName": "Amazon.com, Inc.", "sector": "Consumer Cyclical", "industry": "Internet Retail", "marketCap": 2556672081920}
+Tool 'ticker_news_tool' returned: (len=4413)
+[{"title": "How Two Rivals Undercut J&J's Beat And Big Guidance - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOeXFRaGpKTS1jWWgzTmp2eGRqZy1xOHg3dU02cWU2TTRiYTJ0ZThfOGxOSjFmb2I5ZGJ0anhweDhPUUhHTGw4QXFBazU1bXBJcjZIQnhlb3F3bHV2N1lBZ0tNOG1KRFRaOXhDUlBPaFpYNEJLWk96dlVvUWpJUkptc0NsaTZNVkpaVU1xVG1iQ18zMjg?oc=5", "source": "Investor's Business Daily", "published": "Thu, 22 Jan 2026 00:02:00 GMT"}, {"title": "Johnson & Johnson forecasts 2026 profit above Wall Street estimates - CNBC", "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1JT0gwMEJNTDN3aDNUMGROYkdDakN2ZDVITmpsSmdtSm9KTWh2X21mS093THFkLUJRbGZ5Z2hPX3VkVlBnR0gtMHppcVdIdER4bHdTX1pHZDRZSWFMNWNKWm5lOGd6c1Jfc082NW1RX0Qza2s3WmVR0gF8QVVfeXFMUHQyb0lJcWpmWXI4eGhOZ2xyVTFUMUhVMG10TURHcms0MENlNFdBVDZTZjZQczhHZ2dnR0MyTWVzUjdlWVNXaEc4TlM5ZUtldldqUHNXbHFxUE1NWDJlUFpkZGNtQ1JkWVgxME1naERFc3NodGg5T1dDeF9
+... [truncated for display] (len=4413)
+Tool 'stock_price_tool' returned: (len=22)
+JNJ last close: 220.14
+Tool 'ticker_profile_tool' returned: (len=145)
+{"ticker": "JNJ", "longName": "Johnson & Johnson", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 530382225408}
+Tool 'ticker_news_tool' returned: (len=4100)
+[{"title": "Pfizer's Stock Just Dropped 6%. Can the Pharmaceutical Giant Bounce Back in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQS3FQTVYxbExXSmJzVnlITlluVUhVVWZ5R0R2S2syMGpWY0R5X1BJa1lhdGhpa0JtSDQ2RnA3UFJiZ19XYmYwYl83T0Z1UXB3STBkY1Y3ZjhrVExFWUM0cFFiTU43dXR3V3FVbWJWa2VlQzd4dlBvWTRrYmNRSFpUU0t3bWh3aDdRcTRLUjd0Y21zZ2hPSUdFXw?oc=5", "source": "The Motley Fool", "published": "Thu, 08 Jan 2026 08:00:00 GMT"}, {"title": "Why Pfizer (PFE) Stock Is Sliding Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9KcVZyeHZHa0h6X3p0dzFVWWZqZ1J4Skw5OEtXR1IwZGVrNDBTanpJQU9ic2ZJcGQxeW5nRTV6WDdjd2NockI0SFFOWHBHaWZON1daSVpqVTJIVkNlUkdNS0FaVzlPTHM0X1lSbWxObFM3RF84RkFrbGE2RQ?oc=5", "source": "Yahoo Finance", "published": "Tue, 16 Dec 2025 08:00:00 GMT"}, {"title": "Why Wall Street Gave Up on Pfizer—and Why That May Be a Mistake - Mark
+... [truncated for display] (len=4100)
+Tool 'stock_price_tool' returned: (len=21)
+PFE last close: 25.65
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "PFE", "longName": "Pfizer Inc.", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 145838407680}
+Tool 'ticker_news_tool' returned: (len=4698)
+[{"title": "Exxon Mobil (XOM) Laps the Stock Market: Here's Why - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5LSGQzMlVYYjVGY3p5Nm9xdjhsU2M4djJObzZFYTR1SGN2SXg4NmdMSllJZ1Y0cEdSSkNUWk9SeWs0WkRaM3lBYzV6SS0yRmlzNTVMVkVuTXpqclFqSVpXUkZpZUgwVlRBU3lCTGFDNTRKOXZSdUVvVFpqX3g?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "1 Top Energy Stock You Can Confidently Buy and Hold Through 2030 and Beyond - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUmctb3RsN3VNdE9ydU5JX19JTEZmd3JMemFrTWRULUIyNm83emVDbnRBZmJXQmZSb21EUVpkd3BFcHluNVNuQnpXTDNkNjZXdWlOUjRLUG9tbHg0cGRuQ1Z1THp3RGxMZDJxVkF1ZXQ5cjRPWTJFbDducnZ4MTl6STJDOUctWGpPRUFsejA5cy1obUFyamh5Mw?oc=5", "source": "The Motley Fool", "published": "Tue, 30 Dec 2025 08:00:00 GMT"}, {"title": "Chevron, Exxon and SLB Stocks Are Surging but Oil Prices Are Ha
+... [truncated for display] (len=4698)
+Tool 'stock_price_tool' returned: (len=22)
+XOM last close: 134.97
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "XOM", "longName": "Exxon Mobil Corporation", "sector": "Energy", "industry": "Oil & Gas Integrated", "marketCap": 575410470912}
+Tool 'ticker_news_tool' returned: (len=4736)
+[{"title": "Can Chevron Stock Hit $205 in 2026? - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9fVkRiZlRwTVBNMVoxQmt0UE80Q0J5bHF4MVJIUjlSU0hNZWdVY3JZa2NOOVQ5dE1zNTVkSXp5aUNLZVdwLUFSRlROd1ZsRDhwSWgtdXkydi11Q29sN0tmbExPNExlQVlGRnFyQ09pMTFPZTh0Vm9OOWgwVDk?oc=5", "source": "Yahoo Finance", "published": "Sat, 10 Jan 2026 08:00:00 GMT"}, {"title": "3 Reasons to Buy Chevron Stock Like There's No Tomorrow - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPd1JMSmItZGJMeFdZYkRTSGJrT2ZYY1VjWEN6U2FqeDh3VlJ3U0s5eW1VUkNmN1RQdnlPNDFObExBSHdxTTFFc3JLMnpxTkQwUWpDalctZHJfY2sxMG9ySU0yODkxUDhiU3paUjRzTkU2Q3ZSajVDdlJaVDR6cDRJaGlqR1dJNmRtWm5KWWhtV1BrZw?oc=5", "source": "The Motley Fool", "published": "Thu, 22 Jan 2026 17:35:00 GMT"}, {"title": "What the Capture of Venezuela’s Maduro’s Means for Chevron Stock - Barron's", "url": "https://news.google.c
+... [truncated for display] (len=4736)
+Tool 'stock_price_tool' returned: (len=22)
+CVX last close: 166.72
+Tool 'ticker_profile_tool' returned: (len=135)
+{"ticker": "CVX", "longName": "Chevron Corporation", "sector": "Energy", "industry": "Oil & Gas Integrated", "marketCap": 335911190528}
+Tool 'ticker_news_tool' returned: (len=4169)
+[{"title": "Tesla (TSLA) Stock Falls Amid Market Uptick: What Investors Need to Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5TTDE2NURoWWpIZlhiYjIyMlNWS0ZVS2N3MF9WYzJFTm5uU1I4UHFxc05zYi1tOFR6RlJ2bDNJU2lEckdVR0F6VWM5LUhVQ1IwUmMxdkVuLVBPbzFsc2dxLWlMamZySENLS2tfRTAxc19SNGFEN2ZLeUtnY3VIUQ?oc=5", "source": "Yahoo Finance", "published": "Thu, 11 Dec 2025 08:00:00 GMT"}, {"title": "Big Moves On The Horizon For Tesla Stock With These Two Deadlines Looming - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPLS1LTm5vLUZUQTVlR0ZBN2g0R1lLeWcza3JVQS1zcUM5LWlaZ2dQQzJMckNJeXE0ZFBNeUxIUjNfQ0t0WTR5UU9lbHdRaFc4bXN4VnZkQUhyU1NZM2tIZDBGNGFyaGpRWm5ZbkZWR0t3b3NIcm5BUVQ3aW1CdU1HQmhXa2ZzZHhxRVVSaVJnTllQQUs4VldpbWFucGpmNmxyc3JF?oc=5", "source": "Investor's Business Daily", "published": "Wed, 31 Dec 2025 08:00:00 GMT"}, {"title": "Tesla's
+... [truncated for display] (len=4169)
+Tool 'stock_price_tool' returned: (len=23)
+TSLA last close: 449.06
+Tool 'ticker_profile_tool' returned: (len=138)
+{"ticker": "TSLA", "longName": "Tesla, Inc.", "sector": "Consumer Cyclical", "industry": "Auto Manufacturers", "marketCap": 1493492301824}
+Tool 'ticker_news_tool' returned: (len=4982)
+[{"title": "JPMorgan stock will bounce back, Jim Cramer says - CNBC", "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOR0pjc1o1T1hnTGQtMG5iMDNRVHVjbERKN1NYQldtelR2UDdJQ0FPekF6QV9lMVk2VU94NUkzNW91UXl3WGNPOXNaSG5qTDR0MWppbnVqZ0RPd2RBcFptdlpuLVFkbVRfR09KaUFCVXpPYzlUOXYyeDNhdGVmT1d3U0lfSWVFalhOdHZtNNIBkgFBVV95cUxOWFJLOGphaVpRT1hQMnR0dERQT0Jfa1VSNm85U0lJTExRUG5nQ2VMNWZwcWFYOFNHcEZNUGtyVWtIdnlNUnpIUEtpOFRwUXBRcHpUZ25QTTFxbjI2SWIySEZpSW9QZEVVSV9SbHhXTVpRMmVWbjVKem9hMkMwcmZkZ3l2VjJaQlhOOTBZVXlkX3hxUQ?oc=5", "source": "CNBC", "published": "Tue, 13 Jan 2026 08:00:00 GMT"}, {"title": "JPMorgan profit beats estimates on trading boom, shares hit by weaker investment banking - Reuters", "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPV0JfSVhjd2lQSXNfZFcwS0tlNW9sOFhhUFRPNXhmNnJwTlBMWDZzV1VDRkRCRWJTV2NId0xkRW1taVgwc0RLSlBiN3d4RkhNMmgwUW1RUUJjSUpWYWZKRGFuRUNkT0E5SmI0SlpvVnlMRnV5U
+... [truncated for display] (len=4982)
+Tool 'stock_price_tool' returned: (len=22)
+JPM last close: 297.72
+Tool 'ticker_profile_tool' returned: (len=147)
+{"ticker": "JPM", "longName": "JPMorgan Chase & Co.", "sector": "Financial Services", "industry": "Banks - Diversified", "marketCap": 810471915520}
+Tool 'ticker_news_tool' returned: (len=4196)
+[{"title": "Why Visa (V) Stock Is Trading Lower Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5RVzRCandlRXNmMUN0Q0NTSU9sVk1HYlpaQ1BHQmNrbGYwcHNEcFYwZmRSemtSSVhvcktJbEE2aDVVNjhZaUo4LWREMGl6Vl9JZkVCaUZxRGZ0VmxTLUttSWI1SnNxNkxma0tvUjVVdTZwbEF5Tnh6NVRB?oc=5", "source": "Yahoo Finance", "published": "Tue, 13 Jan 2026 08:00:00 GMT"}, {"title": "Visa (NYSE: V) Stock Price Prediction and Forecast 2026-2030 (Jan 2026) - 24/7 Wall St.", "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxObDZHaWt5VjUwdzE2WFZiN2p3S2pNb01ndnJHMGlsWHdyWnJuTjhrQ1FvNFpkOXVKNEZ0R2sxNGU3QXZjVC14UHRFSjNKUlVmVDktVW5FLTlfWDRqaXlkd19lUlBiTVQ1dnlrUG5FbDZTRHIxV3J5M25iOEhLZWZoOGdEN25QTnphX0w0bG1PN3dzX2Z0?oc=5", "source": "24/7 Wall St.", "published": "Thu, 01 Jan 2026 08:00:00 GMT"}, {"title": "Visa Stock Upgraded To Buy On Upside Potential, Stablecoin Prospects - Investor's Business
+... [truncated for display] (len=4196)
+Tool 'stock_price_tool' returned: (len=20)
+V last close: 326.18
+Tool 'ticker_profile_tool' returned: (len=130)
+{"ticker": "V", "longName": "Visa Inc.", "sector": "Financial Services", "industry": "Credit Services", "marketCap": 629493858304}
+Tool 'ticker_news_tool' returned: (len=4685)
+[{"title": "3 Reasons to Buy Berkshire Hathaway Stock Like There's No Tomorrow - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNbnFpVVlpVjFMOVJaS3lVWEpYeFNMb3FhclNZelY1d1RObTdZS2tGNVZKWFo4bDdQU2EzV0d1d3RlRVhmWkJYUEhmTUtRSXBNTVAwTmt3ZWllZmhvMzlVWXJfZXFUMWFRNkY3UW5HaGplN1ZUWHdtM1BWSWxHbWxZOXRYcVhXUVBCY1RBOQ?oc=5", "source": "The Motley Fool", "published": "Wed, 21 Jan 2026 20:00:00 GMT"}, {"title": "Is Berkshire Hathaway (BRK.B) Still Offering Value After Strong Multi‑Year Gains? - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPeHVqYm9pRmY4SUZ5ME5OMC15Szl1SW1hWTRUdHlTakwyamlzU0QwVDhjWWtXSFEwcVVHSDFhWWZJY1I0UHA5WGVpeFg1bzZSNDdZV2VIbGppWVV0SG5XREF6Rno0RlYxMlJvY3lOTjZDR3Q5WGhDV2xlUHVPdV9qQnBB?oc=5", "source": "Yahoo Finance", "published": "Sun, 11 Jan 2026 08:00:00 GMT"}, {"title": "Is Berkshire Hathaway (BRK.B) Offering A Compelli
+... [truncated for display] (len=4685)
+Tool 'stock_price_tool' returned: (len=24)
+BRK-B last close: 478.97
+Tool 'ticker_profile_tool' returned: (len=157)
+{"ticker": "BRK-B", "longName": "Berkshire Hathaway Inc.", "sector": "Financial Services", "industry": "Insurance - Diversified", "marketCap": 1033298640896}
+Tool 'ticker_news_tool' returned: (len=4848)
+[{"title": "Meta Platforms (META) Stock Sinks As Market Gains: Here's Why - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQWkZPSXlyMkZsRnFrTTdWYmoyMnZTV2xFNXlNWG5BUG9xckN4T3ZGZ25qcFdnc19MNV9NOWJlUVlQbHFKN1h6X2s1MUlPVzdKOTZtejZTSHlTZjdwX25ob0RDRHI5clNfc1BBYWZISUJrY0FWbldyd0pxNHJkZUJOZ19VVQ?oc=5", "source": "Yahoo Finance", "published": "Mon, 12 Jan 2026 08:00:00 GMT"}, {"title": "Meta Stock Seems to Be Bouncing Back. Is the Growth Stock Now Too Cheap to Ignore? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPZmY0M3pkcW44WlRPRXhYTGY3clZXQjFaanBsQ05SdXh6SFA4R29nUkZUYXM3M24wN3UyaEY2SGE2Rm1kUWVVN3Jkc0lIdW5Ud1hDbGh5ODUtWXBwOGoyejB6ZGFvTmFEcjc1OUlyNjh4cDlmY0taM21YRThxN1phdkRwU0JtUDEwQ01kby0wSThpMEY1VW9MSw?oc=5", "source": "The Motley Fool", "published": "Fri, 23 Jan 2026 18:11:00 GMT"}, {"title": "Meta Stock Carries Slump In 2026. H
+... [truncated for display] (len=4848)
+Tool 'stock_price_tool' returned: (len=23)
+META last close: 658.76
+Tool 'ticker_profile_tool' returned: (len=164)
+{"ticker": "META", "longName": "Meta Platforms, Inc.", "sector": "Communication Services", "industry": "Internet Content & Information", "marketCap": 1660422848512}
+AIMessage: (len=71)
+✅ Enrichment complete for all 12 tickers (news + last_close + profile).
+>>> ENTER compose_node
+>>> compose enriched type=<class 'dict'> size=12
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+
+--- NODE: compose ---
+AIMessage: (len=292)
+❌ Failed to compose PortfolioProposal. Last error: ValueError: Evidence validation failed:
+JNJ: reason #2 not supported by provided headline titles (no quote or insufficient keyword overlap).
+JNJ: reason #3 not supported by provided headline titles (no quote or insufficient keyword overlap).
+
+--- NODE: revise ---
+AIMessage: (len=57)
+🔄 Reselecting portfolio due to compose/evidence failures.
+
+--- NODE: enrich ---
+Tool 'ticker_news_tool' returned: (len=4145)
+[{"title": "Jim Cramer Reveals Why Apple (AAPL) Stock is Struggling - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1SdFVoRUQ3WjRST21saXpCVkF0QzRuaHFXWE4tdy1KSTdIWWI1aHJLSE56WjljblA4ejJmQXpEQXRBS0JoazFKUmFNVlJaN1V1aUlTaXZRQUF4bFpYOFc4N2txRFFtUFlyelZET3BOVkY4UTBkdzFzRERDRmlZVDg?oc=5", "source": "Yahoo Finance", "published": "Sat, 24 Jan 2026 15:59:44 GMT"}, {"title": "Can Apple Stock Reach $350 in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPSU1LSWdOaUI0NVJFYWQ0MzRtZW9hV0gza3ZnWkliWm1CaUFGNFU0UFpjTUVpc3dqMW42Rm9NU09vZ193b1c2N09EQjV0TlhrN1JZd0tmNEEyd1p6YWJMQmh1SWl6X3gtZ1dCNUx6ajdPOGVIS1BVTUZac2cyVmNOZ3FB?oc=5", "source": "The Motley Fool", "published": "Mon, 19 Jan 2026 18:00:00 GMT"}, {"title": "Why Apple’s Sell-Off May Be Overdone Right Before Earnings - MarketBeat", "url": "https://news.google.com/rss/articles/CBMimw
+... [truncated for display] (len=4145)
+Tool 'stock_price_tool' returned: (len=23)
+AAPL last close: 248.04
+Tool 'ticker_profile_tool' returned: (len=132)
+{"ticker": "AAPL", "longName": "Apple Inc.", "sector": "Technology", "industry": "Consumer Electronics", "marketCap": 3665126490112}
+Tool 'ticker_news_tool' returned: (len=4539)
+[{"title": "Microsoft (MSFT) Stock Is Up, What You Need To Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5hM2d5QUVNa0xPNlp2QmZucVJldkJjOF9PVGF1N0RsNzFzQW5FYTA3WDVNZjFyNXNwY3dOVmd2OWhJOTAtbFZnczF5ZlVRWG5oVEU3OWpvaXpyX2ZRU184eURvUVhibDNHLTNXYTE1eUFUTFI4bE9LTUdOdw?oc=5", "source": "Yahoo Finance", "published": "Fri, 23 Jan 2026 19:55:50 GMT"}, {"title": "Why Microsoft Stock Popped Friday - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNMEJIX0ZqTk5lZmxYMDZzRDZKbTNKX0VweG1UOEFXTjk2Vmd4RHNsa01ySDY0eUM0cTZYdmhaZUhCXzNTa0VCd1l1djFuUlBBbV8yWi1GZTY5b210czZCc3NLZmRTUGtkeVBCUzNZdzVORnVnVUh1anA2bnJOT2EzNW1R?oc=5", "source": "The Motley Fool", "published": "Fri, 23 Jan 2026 18:05:00 GMT"}, {"title": "Assessing Whether Microsoft (MSFT) Is Undervalued After Recent Share Price Weakness - simplywall.st", "url": "https://news.google.com/rs
+... [truncated for display] (len=4539)
+Tool 'stock_price_tool' returned: (len=23)
+MSFT last close: 465.95
+Tool 'ticker_profile_tool' returned: (len=148)
+{"ticker": "MSFT", "longName": "Microsoft Corporation", "sector": "Technology", "industry": "Software - Infrastructure", "marketCap": 3463484014592}
+Tool 'ticker_news_tool' returned: (len=4799)
+[{"title": "Why Google stock is on fire in 2026 - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNOGI4SDVmWW5XaTQyOWt4T2pldlFXZWYzZTdtQXpWWThCbmNOV1VWMHY2Nk0tdzlUS2JJTUNVUzdudmFHQ2EtUTRnazM3WWhkYUo1Qi1jckxFTy1IRENweEptVHlIM29rTWNSbHlDWDRmUEJMQ3Myem5oY1BrbWRCbmt4Y2xKLW92?oc=5", "source": "Yahoo Finance", "published": "Wed, 14 Jan 2026 08:00:00 GMT"}, {"title": "Google Stock Is Up 65%: What’s Driving This Rally? - Forbes", "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQeERPSnk5R0luMWh2Y1g3emhueXpySnE4REhjWTdFMFlhWUxGVUd3aldRaURlN3VZS05uZF9wYTN6aUFSczl6aFUtNWJhRlVWckJmWms3QVRUeENZSmxncXRsMkRWZnpteUE0M0IyNkpkNkZjSXZrWkVyODFzU19LY0czbXBJTnF5V1F5SUFVR0FCeUNDLXlIV1Fydnc3eXNhY291S2hZTW8?oc=5", "source": "Forbes", "published": "Wed, 21 Jan 2026 14:23:11 GMT"}, {"title": "A Once-in-a-Decade Investment Opportunity: 1 Magnificent Artificial Intelligence (AI
+... [truncated for display] (len=4799)
+Tool 'stock_price_tool' returned: (len=24)
+GOOGL last close: 327.93
+Tool 'ticker_profile_tool' returned: (len=158)
+{"ticker": "GOOGL", "longName": "Alphabet Inc.", "sector": "Communication Services", "industry": "Internet Content & Information", "marketCap": 3971928031232}
+Tool 'ticker_news_tool' returned: (len=5163)
+[{"title": "Why Nvidia (NVDA) Stock Is Down Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9zU3ZrdlFiM2NiOVM3QVVkUFZUck9CZEx2YTZVUDRmX1R1MlZjTlBLQmxCSG1lVnFJa2dGQXJ0cHRHOGp0LXFJZ3BYV3Q5VHFqejFrcUw1NXZKc1c3Mnk5dEExN2M1ZUNoYUlhbXRMSEd4bHZiUmg5Uk5IRm0?oc=5", "source": "Yahoo Finance", "published": "Tue, 20 Jan 2026 20:45:42 GMT"}, {"title": "Stocks making the biggest moves premarket: Nvidia, J.B. Hunt, 3M, Micron & more - CNBC", "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNcFR4Q0xHTDBudmQxUUMyZWtUZnF1RkxJLUpwRmtvTDVuTkg1UnhTejJWVXRkX3ZRNFpyb25qblV3U2hlLU1CSnFGb051VDBzbTQtSjhVcDFSQ2JGOS1uWmRxeENBV2kwbzlkYlpyOXlUc3VPUGw1UFFSRW5uY2hQWFNYMG4zeEo1ZmhjWnJhS3hnczhZUFg5ZFVxZw?oc=5", "source": "CNBC", "published": "Tue, 20 Jan 2026 12:36:19 GMT"}, {"title": "Nvidia Stock Gains. Why It Just Got a China Chips Boost. - Barron's", "url": "https://news.
+... [truncated for display] (len=5163)
+Tool 'stock_price_tool' returned: (len=23)
+NVDA last close: 187.67
+Tool 'ticker_profile_tool' returned: (len=134)
+{"ticker": "NVDA", "longName": "NVIDIA Corporation", "sector": "Technology", "industry": "Semiconductors", "marketCap": 4569201377280}
+Tool 'ticker_news_tool' returned: (len=4698)
+[{"title": "Exxon Mobil (XOM) Laps the Stock Market: Here's Why - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5LSGQzMlVYYjVGY3p5Nm9xdjhsU2M4djJObzZFYTR1SGN2SXg4NmdMSllJZ1Y0cEdSSkNUWk9SeWs0WkRaM3lBYzV6SS0yRmlzNTVMVkVuTXpqclFqSVpXUkZpZUgwVlRBU3lCTGFDNTRKOXZSdUVvVFpqX3g?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "1 Top Energy Stock You Can Confidently Buy and Hold Through 2030 and Beyond - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUmctb3RsN3VNdE9ydU5JX19JTEZmd3JMemFrTWRULUIyNm83emVDbnRBZmJXQmZSb21EUVpkd3BFcHluNVNuQnpXTDNkNjZXdWlOUjRLUG9tbHg0cGRuQ1Z1THp3RGxMZDJxVkF1ZXQ5cjRPWTJFbDducnZ4MTl6STJDOUctWGpPRUFsejA5cy1obUFyamh5Mw?oc=5", "source": "The Motley Fool", "published": "Tue, 30 Dec 2025 08:00:00 GMT"}, {"title": "Chevron, Exxon and SLB Stocks Are Surging but Oil Prices Are Ha
+... [truncated for display] (len=4698)
+Tool 'stock_price_tool' returned: (len=22)
+XOM last close: 134.97
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "XOM", "longName": "Exxon Mobil Corporation", "sector": "Energy", "industry": "Oil & Gas Integrated", "marketCap": 575410470912}
+Tool 'ticker_news_tool' returned: (len=4650)
+[{"title": "Can Chevron Stock Hit $205 in 2026? - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9fVkRiZlRwTVBNMVoxQmt0UE80Q0J5bHF4MVJIUjlSU0hNZWdVY3JZa2NOOVQ5dE1zNTVkSXp5aUNLZVdwLUFSRlROd1ZsRDhwSWgtdXkydi11Q29sN0tmbExPNExlQVlGRnFyQ09pMTFPZTh0Vm9OOWgwVDk?oc=5", "source": "Yahoo Finance", "published": "Sat, 10 Jan 2026 08:00:00 GMT"}, {"title": "3 Reasons to Buy Chevron Stock Like There's No Tomorrow - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPd1JMSmItZGJMeFdZYkRTSGJrT2ZYY1VjWEN6U2FqeDh3VlJ3U0s5eW1VUkNmN1RQdnlPNDFObExBSHdxTTFFc3JLMnpxTkQwUWpDalctZHJfY2sxMG9ySU0yODkxUDhiU3paUjRzTkU2Q3ZSajVDdlJaVDR6cDRJaGlqR1dJNmRtWm5KWWhtV1BrZw?oc=5", "source": "The Motley Fool", "published": "Thu, 22 Jan 2026 17:35:00 GMT"}, {"title": "What the Capture of Venezuela’s Maduro’s Means for Chevron Stock - Barron's", "url": "https://news.google.c
+... [truncated for display] (len=4650)
+Tool 'stock_price_tool' returned: (len=22)
+CVX last close: 166.72
+Tool 'ticker_profile_tool' returned: (len=135)
+{"ticker": "CVX", "longName": "Chevron Corporation", "sector": "Energy", "industry": "Oil & Gas Integrated", "marketCap": 335911190528}
+Tool 'ticker_news_tool' returned: (len=4316)
+[{"title": "Amazon (AMZN) Stock Falls Amid Market Uptick: What Investors Need to Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBXc094SDV1RkpCdXBYMFBVQi1JcFJYYXBTYUVsczhWWG9INUpnbTg1MTZGb2tVVVVCZ3BzTFN6Z0hDd3lUYkVLWWRGS1kya19MTkp6Mk40YldRSGxnQlV6VTNka1JET3FaQ0xORjNUQ0Y3WHFMVDltRGg4X1NTbVE?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "3 Things to Know About Amazon Stock Before You Buy - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxORGxwOGM3dzJGeHBYUEZ1STZyYmtOZlhDTDBMcFZEU2M3MTBXemVJNzZ6RjQwalBtZmh6QXlCRXk3MUVVVWJYMFFrZ2diaWhVdjhvVkhLQ2NPaWhBSlU5NmJ4Wm15YnIzSDBxcVlzcHNyYUh1UHlSQjlNanloRU12clFYQ0diYVIzbVJGT3IzVzlsME9SWnQ3eQ?oc=5", "source": "The Motley Fool", "published": "Fri, 19 Dec 2025 08:00:00 GMT"}, {"title": "Amazon And These Two Stocks Are Analyst's Top Picks With 'Resi
+... [truncated for display] (len=4316)
+Tool 'stock_price_tool' returned: (len=23)
+AMZN last close: 239.16
+Tool 'ticker_profile_tool' returned: (len=140)
+{"ticker": "AMZN", "longName": "Amazon.com, Inc.", "sector": "Consumer Cyclical", "industry": "Internet Retail", "marketCap": 2556672081920}
+Tool 'ticker_news_tool' returned: (len=4499)
+[{"title": "Walmart Stock Gaining Steam Ahead of Debut on Nasdaq-100 - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNczF4Z1RDYzYzaFF2T0NqWDE0Q2xTSk9UU09kalZEMm5CaFNoWi02ZGNyTkI2QlZ5cWIwWTh4d1l4c2J1RHVxWmlWNXhsanhINmdGQkQ1ck5hQmpRYUl2UFFOSjJqWS1sdXRQWFlzQ3VyWGJ6NWVMa1NVc1BGQXNjSEhNNjl3QQ?oc=5", "source": "Yahoo Finance", "published": "Tue, 13 Jan 2026 08:00:00 GMT"}, {"title": "Buy Or Sell Walmart Stock? - Forbes", "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNb3hlVHlSaTRnZXhoMjZsajJ5ZG1Ib3kteHlmWE1rSVVQcXIxZDJESXZjV1ZXakhEUWI4RDJBNEZyNGZvdnhPMnR0MUM0Vm9yRDJlX1dJU1lBRWhkazNvYm1qWnVEV0Y5akxVQnpzaVlLTkhsZXdNRExqc2xfS3BRZWltQXM4UU82RGhjUQ?oc=5", "source": "Forbes", "published": "Wed, 21 Jan 2026 16:07:51 GMT"}, {"title": "3 Reasons to Buy Walmart Stock Like There's No Tomorrow - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMim
+... [truncated for display] (len=4499)
+Tool 'stock_price_tool' returned: (len=22)
+WMT last close: 117.73
+Tool 'ticker_profile_tool' returned: (len=135)
+{"ticker": "WMT", "longName": "Walmart Inc.", "sector": "Consumer Defensive", "industry": "Discount Stores", "marketCap": 938643816448}
+Tool 'ticker_news_tool' returned: (len=4450)
+[{"title": "How Two Rivals Undercut J&J's Beat And Big Guidance - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOeXFRaGpKTS1jWWgzTmp2eGRqZy1xOHg3dU02cWU2TTRiYTJ0ZThfOGxOSjFmb2I5ZGJ0anhweDhPUUhHTGw4QXFBazU1bXBJcjZIQnhlb3F3bHV2N1lBZ0tNOG1KRFRaOXhDUlBPaFpYNEJLWk96dlVvUWpJUkptc0NsaTZNVkpaVU1xVG1iQ18zMjg?oc=5", "source": "Investor's Business Daily", "published": "Thu, 22 Jan 2026 00:02:00 GMT"}, {"title": "Johnson & Johnson forecasts 2026 profit above Wall Street estimates - CNBC", "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1JT0gwMEJNTDN3aDNUMGROYkdDakN2ZDVITmpsSmdtSm9KTWh2X21mS093THFkLUJRbGZ5Z2hPX3VkVlBnR0gtMHppcVdIdER4bHdTX1pHZDRZSWFMNWNKWm5lOGd6c1Jfc082NW1RX0Qza2s3WmVR0gF8QVVfeXFMUHQyb0lJcWpmWXI4eGhOZ2xyVTFUMUhVMG10TURHcms0MENlNFdBVDZTZjZQczhHZ2dnR0MyTWVzUjdlWVNXaEc4TlM5ZUtldldqUHNXbHFxUE1NWDJlUFpkZGNtQ1JkWVgxME1naERFc3NodGg5T1dDeF9
+... [truncated for display] (len=4450)
+Tool 'stock_price_tool' returned: (len=22)
+JNJ last close: 220.14
+Tool 'ticker_profile_tool' returned: (len=145)
+{"ticker": "JNJ", "longName": "Johnson & Johnson", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 530382225408}
+Tool 'ticker_news_tool' returned: (len=4137)
+[{"title": "Is Pfizer Stock A Buy In December 2025 After It Clinches The $10 Billion Takeover Of Metsera? - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5TR0lRSjNVNDJWdFNGX2FLeDVmUllOWmNuNG8wUzJUcnJLcW03a0VjSWxSZzRscTRMNkxGR1VTY0dCRTZXelFndXAwdUVFbzNPMkZNdEUxTWtPalVzYm1ZVEJRSjh6MV9yQ0FwZXUxMko?oc=5", "source": "Investor's Business Daily", "published": "Thu, 04 Dec 2025 08:00:00 GMT"}, {"title": "Pfizer's Stock Just Dropped 6%. Can the Pharmaceutical Giant Bounce Back in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQS3FQTVYxbExXSmJzVnlITlluVUhVVWZ5R0R2S2syMGpWY0R5X1BJa1lhdGhpa0JtSDQ2RnA3UFJiZ19XYmYwYl83T0Z1UXB3STBkY1Y3ZjhrVExFWUM0cFFiTU43dXR3V3FVbWJWa2VlQzd4dlBvWTRrYmNRSFpUU0t3bWh3aDdRcTRLUjd0Y21zZ2hPSUdFXw?oc=5", "source": "The Motley Fool", "published": "Thu, 08 Jan 2026 08:00:00 GMT"}, {"title": "Why Pfi
+... [truncated for display] (len=4137)
+Tool 'stock_price_tool' returned: (len=21)
+PFE last close: 25.65
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "PFE", "longName": "Pfizer Inc.", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 145838407680}
+Tool 'ticker_news_tool' returned: (len=4910)
+[{"title": "JPMorgan stock will bounce back, Jim Cramer says - CNBC", "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOR0pjc1o1T1hnTGQtMG5iMDNRVHVjbERKN1NYQldtelR2UDdJQ0FPekF6QV9lMVk2VU94NUkzNW91UXl3WGNPOXNaSG5qTDR0MWppbnVqZ0RPd2RBcFptdlpuLVFkbVRfR09KaUFCVXpPYzlUOXYyeDNhdGVmT1d3U0lfSWVFalhOdHZtNNIBkgFBVV95cUxOWFJLOGphaVpRT1hQMnR0dERQT0Jfa1VSNm85U0lJTExRUG5nQ2VMNWZwcWFYOFNHcEZNUGtyVWtIdnlNUnpIUEtpOFRwUXBRcHpUZ25QTTFxbjI2SWIySEZpSW9QZEVVSV9SbHhXTVpRMmVWbjVKem9hMkMwcmZkZ3l2VjJaQlhOOTBZVXlkX3hxUQ?oc=5", "source": "CNBC", "published": "Tue, 13 Jan 2026 08:00:00 GMT"}, {"title": "JPMorgan profit beats estimates on trading boom, shares hit by weaker investment banking - Reuters", "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPV0JfSVhjd2lQSXNfZFcwS0tlNW9sOFhhUFRPNXhmNnJwTlBMWDZzV1VDRkRCRWJTV2NId0xkRW1taVgwc0RLSlBiN3d4RkhNMmgwUW1RUUJjSUpWYWZKRGFuRUNkT0E5SmI0SlpvVnlMRnV5U
+... [truncated for display] (len=4910)
+Tool 'stock_price_tool' returned: (len=22)
+JPM last close: 297.72
+Tool 'ticker_profile_tool' returned: (len=147)
+{"ticker": "JPM", "longName": "JPMorgan Chase & Co.", "sector": "Financial Services", "industry": "Banks - Diversified", "marketCap": 810471915520}
+Tool 'ticker_news_tool' returned: (len=5540)
+[{"title": "Bank of America Declares Preferred Stock Dividends Payable in February and March 2026 - PR Newswire", "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPSlZQQUhUM1NZSS0wMHR1MkhXbG95aVA5Ukc2VFE4cktEME1VTWs2QWtMS0I4THNNeXFuMTZSTS1SVXNKeUZOdEFSZEswVXNGUGprQ2x2bWRhcUwyc3dpZGRGRXh5Y05RUTJVUnhpQ1Vqd2ZGNHhhR3lBMnFNSnB0WlNnQmdodEdodUpOLTlEMnhtOHJaWjZFbDV0cHZoaU5XS3JWbHFLMTlERUpFc2V3aFROWExVY045VUpwRTBmclhaSHY5Q25mczNUWk5PSWtaZU9xb0h5SEo?oc=5", "source": "PR Newswire", "published": "Fri, 16 Jan 2026 21:15:00 GMT"}, {"title": "Bank of America, Wells Fargo Slip, Citi Pops On Bank Earnings Day 2 - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPVV8wSDF0R1p1Uzl1T2xSZ0ljRS1pekk3eXRiQTh1TUNyVXpzLVdubUFCdlhNbGRJMmgyR2JHRC0zbTVkLXgwWjVvT2tZbW5lQWNqX3VNWDAtd0Z6QXFOTFNzYzVXWVdTNGg3UG43R3E3SWctNms5TWFqLTE5ci1pUXkyY1MtbWxLbmoySUc1aVI0Q2dXZENDYXNT
+... [truncated for display] (len=5540)
+Tool 'stock_price_tool' returned: (len=21)
+BAC last close: 51.72
+Tool 'ticker_profile_tool' returned: (len=154)
+{"ticker": "BAC", "longName": "Bank of America Corporation", "sector": "Financial Services", "industry": "Banks - Diversified", "marketCap": 377685082112}
+AIMessage: (len=71)
+✅ Enrichment complete for all 12 tickers (news + last_close + profile).
+>>> ENTER compose_node
+>>> compose enriched type=<class 'dict'> size=12
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+
+--- NODE: compose ---
+AIMessage: (len=350)
+❌ Failed to compose PortfolioProposal. Last error: ValueError: Evidence validation failed:
+WMT: reason #3 must include the ticker symbol 'WMT'.
+JNJ: reason #2 not supported by provided headline titles (no quote or insufficient keyword overlap).
+PFE: reason #3 must include the ticker symbol 'PFE'.
+BAC: reason #3 must include the ticker symbol 'BAC'.
+
+--- NODE: revise ---
+AIMessage: (len=57)
+🔄 Reselecting portfolio due to compose/evidence failures.
+
+--- NODE: enrich ---
+Tool 'ticker_news_tool' returned: (len=4145)
+[{"title": "Jim Cramer Reveals Why Apple (AAPL) Stock is Struggling - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1SdFVoRUQ3WjRST21saXpCVkF0QzRuaHFXWE4tdy1KSTdIWWI1aHJLSE56WjljblA4ejJmQXpEQXRBS0JoazFKUmFNVlJaN1V1aUlTaXZRQUF4bFpYOFc4N2txRFFtUFlyelZET3BOVkY4UTBkdzFzRERDRmlZVDg?oc=5", "source": "Yahoo Finance", "published": "Sat, 24 Jan 2026 15:59:44 GMT"}, {"title": "Can Apple Stock Reach $350 in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPSU1LSWdOaUI0NVJFYWQ0MzRtZW9hV0gza3ZnWkliWm1CaUFGNFU0UFpjTUVpc3dqMW42Rm9NU09vZ193b1c2N09EQjV0TlhrN1JZd0tmNEEyd1p6YWJMQmh1SWl6X3gtZ1dCNUx6ajdPOGVIS1BVTUZac2cyVmNOZ3FB?oc=5", "source": "The Motley Fool", "published": "Mon, 19 Jan 2026 18:00:00 GMT"}, {"title": "Why Apple’s Sell-Off May Be Overdone Right Before Earnings - MarketBeat", "url": "https://news.google.com/rss/articles/CBMimw
+... [truncated for display] (len=4145)
+Tool 'stock_price_tool' returned: (len=23)
+AAPL last close: 248.04
+Tool 'ticker_profile_tool' returned: (len=132)
+{"ticker": "AAPL", "longName": "Apple Inc.", "sector": "Technology", "industry": "Consumer Electronics", "marketCap": 3665126490112}
+Tool 'ticker_news_tool' returned: (len=4618)
+[{"title": "Microsoft (MSFT) Stock Is Up, What You Need To Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5hM2d5QUVNa0xPNlp2QmZucVJldkJjOF9PVGF1N0RsNzFzQW5FYTA3WDVNZjFyNXNwY3dOVmd2OWhJOTAtbFZnczF5ZlVRWG5oVEU3OWpvaXpyX2ZRU184eURvUVhibDNHLTNXYTE1eUFUTFI4bE9LTUdOdw?oc=5", "source": "Yahoo Finance", "published": "Fri, 23 Jan 2026 19:55:50 GMT"}, {"title": "Why Microsoft Stock Popped Friday - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNMEJIX0ZqTk5lZmxYMDZzRDZKbTNKX0VweG1UOEFXTjk2Vmd4RHNsa01ySDY0eUM0cTZYdmhaZUhCXzNTa0VCd1l1djFuUlBBbV8yWi1GZTY5b210czZCc3NLZmRTUGtkeVBCUzNZdzVORnVnVUh1anA2bnJOT2EzNW1R?oc=5", "source": "The Motley Fool", "published": "Fri, 23 Jan 2026 18:05:00 GMT"}, {"title": "Assessing Whether Microsoft (MSFT) Is Undervalued After Recent Share Price Weakness - simplywall.st", "url": "https://news.google.com/rs
+... [truncated for display] (len=4618)
+Tool 'stock_price_tool' returned: (len=23)
+MSFT last close: 465.95
+Tool 'ticker_profile_tool' returned: (len=148)
+{"ticker": "MSFT", "longName": "Microsoft Corporation", "sector": "Technology", "industry": "Software - Infrastructure", "marketCap": 3463484014592}
+Tool 'ticker_news_tool' returned: (len=4799)
+[{"title": "Why Google stock is on fire in 2026 - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNOGI4SDVmWW5XaTQyOWt4T2pldlFXZWYzZTdtQXpWWThCbmNOV1VWMHY2Nk0tdzlUS2JJTUNVUzdudmFHQ2EtUTRnazM3WWhkYUo1Qi1jckxFTy1IRENweEptVHlIM29rTWNSbHlDWDRmUEJMQ3Myem5oY1BrbWRCbmt4Y2xKLW92?oc=5", "source": "Yahoo Finance", "published": "Wed, 14 Jan 2026 08:00:00 GMT"}, {"title": "Google Stock Is Up 65%: What’s Driving This Rally? - Forbes", "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQeERPSnk5R0luMWh2Y1g3emhueXpySnE4REhjWTdFMFlhWUxGVUd3aldRaURlN3VZS05uZF9wYTN6aUFSczl6aFUtNWJhRlVWckJmWms3QVRUeENZSmxncXRsMkRWZnpteUE0M0IyNkpkNkZjSXZrWkVyODFzU19LY0czbXBJTnF5V1F5SUFVR0FCeUNDLXlIV1Fydnc3eXNhY291S2hZTW8?oc=5", "source": "Forbes", "published": "Wed, 21 Jan 2026 14:23:11 GMT"}, {"title": "A Once-in-a-Decade Investment Opportunity: 1 Magnificent Artificial Intelligence (AI
+... [truncated for display] (len=4799)
+Tool 'stock_price_tool' returned: (len=24)
+GOOGL last close: 327.93
+Tool 'ticker_profile_tool' returned: (len=158)
+{"ticker": "GOOGL", "longName": "Alphabet Inc.", "sector": "Communication Services", "industry": "Internet Content & Information", "marketCap": 3971928031232}
+Tool 'ticker_news_tool' returned: (len=5163)
+[{"title": "Why Nvidia (NVDA) Stock Is Down Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9zU3ZrdlFiM2NiOVM3QVVkUFZUck9CZEx2YTZVUDRmX1R1MlZjTlBLQmxCSG1lVnFJa2dGQXJ0cHRHOGp0LXFJZ3BYV3Q5VHFqejFrcUw1NXZKc1c3Mnk5dEExN2M1ZUNoYUlhbXRMSEd4bHZiUmg5Uk5IRm0?oc=5", "source": "Yahoo Finance", "published": "Tue, 20 Jan 2026 20:45:42 GMT"}, {"title": "Stocks making the biggest moves premarket: Nvidia, J.B. Hunt, 3M, Micron & more - CNBC", "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNcFR4Q0xHTDBudmQxUUMyZWtUZnF1RkxJLUpwRmtvTDVuTkg1UnhTejJWVXRkX3ZRNFpyb25qblV3U2hlLU1CSnFGb051VDBzbTQtSjhVcDFSQ2JGOS1uWmRxeENBV2kwbzlkYlpyOXlUc3VPUGw1UFFSRW5uY2hQWFNYMG4zeEo1ZmhjWnJhS3hnczhZUFg5ZFVxZw?oc=5", "source": "CNBC", "published": "Tue, 20 Jan 2026 12:36:19 GMT"}, {"title": "Nvidia Stock Gains. Why It Just Got a China Chips Boost. - Barron's", "url": "https://news.
+... [truncated for display] (len=5163)
+Tool 'stock_price_tool' returned: (len=23)
+NVDA last close: 187.67
+Tool 'ticker_profile_tool' returned: (len=134)
+{"ticker": "NVDA", "longName": "NVIDIA Corporation", "sector": "Technology", "industry": "Semiconductors", "marketCap": 4569201377280}
+Tool 'ticker_news_tool' returned: (len=4824)
+[{"title": "Exxon Mobil (XOM) Laps the Stock Market: Here's Why - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5LSGQzMlVYYjVGY3p5Nm9xdjhsU2M4djJObzZFYTR1SGN2SXg4NmdMSllJZ1Y0cEdSSkNUWk9SeWs0WkRaM3lBYzV6SS0yRmlzNTVMVkVuTXpqclFqSVpXUkZpZUgwVlRBU3lCTGFDNTRKOXZSdUVvVFpqX3g?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "1 Top Energy Stock You Can Confidently Buy and Hold Through 2030 and Beyond - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUmctb3RsN3VNdE9ydU5JX19JTEZmd3JMemFrTWRULUIyNm83emVDbnRBZmJXQmZSb21EUVpkd3BFcHluNVNuQnpXTDNkNjZXdWlOUjRLUG9tbHg0cGRuQ1Z1THp3RGxMZDJxVkF1ZXQ5cjRPWTJFbDducnZ4MTl6STJDOUctWGpPRUFsejA5cy1obUFyamh5Mw?oc=5", "source": "The Motley Fool", "published": "Tue, 30 Dec 2025 08:00:00 GMT"}, {"title": "Chevron, Exxon and SLB Stocks Are Surging but Oil Prices Are Ha
+... [truncated for display] (len=4824)
+Tool 'stock_price_tool' returned: (len=22)
+XOM last close: 134.97
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "XOM", "longName": "Exxon Mobil Corporation", "sector": "Energy", "industry": "Oil & Gas Integrated", "marketCap": 575410470912}
+Tool 'ticker_news_tool' returned: (len=4736)
+[{"title": "Can Chevron Stock Hit $205 in 2026? - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9fVkRiZlRwTVBNMVoxQmt0UE80Q0J5bHF4MVJIUjlSU0hNZWdVY3JZa2NOOVQ5dE1zNTVkSXp5aUNLZVdwLUFSRlROd1ZsRDhwSWgtdXkydi11Q29sN0tmbExPNExlQVlGRnFyQ09pMTFPZTh0Vm9OOWgwVDk?oc=5", "source": "Yahoo Finance", "published": "Sat, 10 Jan 2026 08:00:00 GMT"}, {"title": "3 Reasons to Buy Chevron Stock Like There's No Tomorrow - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPd1JMSmItZGJMeFdZYkRTSGJrT2ZYY1VjWEN6U2FqeDh3VlJ3U0s5eW1VUkNmN1RQdnlPNDFObExBSHdxTTFFc3JLMnpxTkQwUWpDalctZHJfY2sxMG9ySU0yODkxUDhiU3paUjRzTkU2Q3ZSajVDdlJaVDR6cDRJaGlqR1dJNmRtWm5KWWhtV1BrZw?oc=5", "source": "The Motley Fool", "published": "Thu, 22 Jan 2026 17:35:00 GMT"}, {"title": "What the Capture of Venezuela’s Maduro’s Means for Chevron Stock - Barron's", "url": "https://news.google.c
+... [truncated for display] (len=4736)
+Tool 'stock_price_tool' returned: (len=22)
+CVX last close: 166.72
+Tool 'ticker_profile_tool' returned: (len=135)
+{"ticker": "CVX", "longName": "Chevron Corporation", "sector": "Energy", "industry": "Oil & Gas Integrated", "marketCap": 335911190528}
+Tool 'ticker_news_tool' returned: (len=4316)
+[{"title": "Amazon (AMZN) Stock Falls Amid Market Uptick: What Investors Need to Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBXc094SDV1RkpCdXBYMFBVQi1JcFJYYXBTYUVsczhWWG9INUpnbTg1MTZGb2tVVVVCZ3BzTFN6Z0hDd3lUYkVLWWRGS1kya19MTkp6Mk40YldRSGxnQlV6VTNka1JET3FaQ0xORjNUQ0Y3WHFMVDltRGg4X1NTbVE?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "3 Things to Know About Amazon Stock Before You Buy - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxORGxwOGM3dzJGeHBYUEZ1STZyYmtOZlhDTDBMcFZEU2M3MTBXemVJNzZ6RjQwalBtZmh6QXlCRXk3MUVVVWJYMFFrZ2diaWhVdjhvVkhLQ2NPaWhBSlU5NmJ4Wm15YnIzSDBxcVlzcHNyYUh1UHlSQjlNanloRU12clFYQ0diYVIzbVJGT3IzVzlsME9SWnQ3eQ?oc=5", "source": "The Motley Fool", "published": "Fri, 19 Dec 2025 08:00:00 GMT"}, {"title": "Amazon And These Two Stocks Are Analyst's Top Picks With 'Resi
+... [truncated for display] (len=4316)
+Tool 'stock_price_tool' returned: (len=23)
+AMZN last close: 239.16
+Tool 'ticker_profile_tool' returned: (len=140)
+{"ticker": "AMZN", "longName": "Amazon.com, Inc.", "sector": "Consumer Cyclical", "industry": "Internet Retail", "marketCap": 2556672081920}
+Tool 'ticker_news_tool' returned: (len=4317)
+[{"title": "Buy Or Sell Walmart Stock? - Forbes", "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNb3hlVHlSaTRnZXhoMjZsajJ5ZG1Ib3kteHlmWE1rSVVQcXIxZDJESXZjV1ZXakhEUWI4RDJBNEZyNGZvdnhPMnR0MUM0Vm9yRDJlX1dJU1lBRWhkazNvYm1qWnVEV0Y5akxVQnpzaVlLTkhsZXdNRExqc2xfS3BRZWltQXM4UU82RGhjUQ?oc=5", "source": "Forbes", "published": "Wed, 21 Jan 2026 16:07:51 GMT"}, {"title": "Walmart (WMT) Stock Slides as Market Rises: Facts to Know Before You Trade - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPUkMxZHJmTkhjZFJtS0prS1NMRm9zS0VOeUtSUnk0WTJ0dEpxOHZxN1FWVTdnekh3SWRoYUFnMjNaaUFJRDRmVFotOXlHcjY0akx1d3AwSzQwb2VNUE9xMy1ONGkyU2U2VHN4MGxTWFlxa0x1MW9YdFJ5MnktUGZnYXBWYw?oc=5", "source": "Yahoo Finance", "published": "Thu, 22 Jan 2026 22:45:06 GMT"}, {"title": "3 Reasons to Buy Walmart Stock Like There's No Tomorrow - The Motley Fool", "url": "https://news.google.com/rss/
+... [truncated for display] (len=4317)
+Tool 'stock_price_tool' returned: (len=22)
+WMT last close: 117.73
+Tool 'ticker_profile_tool' returned: (len=135)
+{"ticker": "WMT", "longName": "Walmart Inc.", "sector": "Consumer Defensive", "industry": "Discount Stores", "marketCap": 938643816448}
+Tool 'ticker_news_tool' returned: (len=4413)
+[{"title": "How Two Rivals Undercut J&J's Beat And Big Guidance - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOeXFRaGpKTS1jWWgzTmp2eGRqZy1xOHg3dU02cWU2TTRiYTJ0ZThfOGxOSjFmb2I5ZGJ0anhweDhPUUhHTGw4QXFBazU1bXBJcjZIQnhlb3F3bHV2N1lBZ0tNOG1KRFRaOXhDUlBPaFpYNEJLWk96dlVvUWpJUkptc0NsaTZNVkpaVU1xVG1iQ18zMjg?oc=5", "source": "Investor's Business Daily", "published": "Thu, 22 Jan 2026 00:02:00 GMT"}, {"title": "Johnson & Johnson forecasts 2026 profit above Wall Street estimates - CNBC", "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1JT0gwMEJNTDN3aDNUMGROYkdDakN2ZDVITmpsSmdtSm9KTWh2X21mS093THFkLUJRbGZ5Z2hPX3VkVlBnR0gtMHppcVdIdER4bHdTX1pHZDRZSWFMNWNKWm5lOGd6c1Jfc082NW1RX0Qza2s3WmVR0gF8QVVfeXFMUHQyb0lJcWpmWXI4eGhOZ2xyVTFUMUhVMG10TURHcms0MENlNFdBVDZTZjZQczhHZ2dnR0MyTWVzUjdlWVNXaEc4TlM5ZUtldldqUHNXbHFxUE1NWDJlUFpkZGNtQ1JkWVgxME1naERFc3NodGg5T1dDeF9
+... [truncated for display] (len=4413)
+Tool 'stock_price_tool' returned: (len=22)
+JNJ last close: 220.14
+Tool 'ticker_profile_tool' returned: (len=145)
+{"ticker": "JNJ", "longName": "Johnson & Johnson", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 530382225408}
+Tool 'ticker_news_tool' returned: (len=4155)
+[{"title": "Pfizer's Stock Just Dropped 6%. Can the Pharmaceutical Giant Bounce Back in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQS3FQTVYxbExXSmJzVnlITlluVUhVVWZ5R0R2S2syMGpWY0R5X1BJa1lhdGhpa0JtSDQ2RnA3UFJiZ19XYmYwYl83T0Z1UXB3STBkY1Y3ZjhrVExFWUM0cFFiTU43dXR3V3FVbWJWa2VlQzd4dlBvWTRrYmNRSFpUU0t3bWh3aDdRcTRLUjd0Y21zZ2hPSUdFXw?oc=5", "source": "The Motley Fool", "published": "Thu, 08 Jan 2026 08:00:00 GMT"}, {"title": "Why Pfizer (PFE) Stock Is Sliding Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9KcVZyeHZHa0h6X3p0dzFVWWZqZ1J4Skw5OEtXR1IwZGVrNDBTanpJQU9ic2ZJcGQxeW5nRTV6WDdjd2NockI0SFFOWHBHaWZON1daSVpqVTJIVkNlUkdNS0FaVzlPTHM0X1lSbWxObFM3RF84RkFrbGE2RQ?oc=5", "source": "Yahoo Finance", "published": "Tue, 16 Dec 2025 08:00:00 GMT"}, {"title": "Why Wall Street Gave Up on Pfizer—and Why That May Be a Mistake - Mark
+... [truncated for display] (len=4155)
+Tool 'stock_price_tool' returned: (len=21)
+PFE last close: 25.65
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "PFE", "longName": "Pfizer Inc.", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 145838407680}
+Tool 'ticker_news_tool' returned: (len=5045)
+[{"title": "JPMorgan stock will bounce back, Jim Cramer says - CNBC", "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOR0pjc1o1T1hnTGQtMG5iMDNRVHVjbERKN1NYQldtelR2UDdJQ0FPekF6QV9lMVk2VU94NUkzNW91UXl3WGNPOXNaSG5qTDR0MWppbnVqZ0RPd2RBcFptdlpuLVFkbVRfR09KaUFCVXpPYzlUOXYyeDNhdGVmT1d3U0lfSWVFalhOdHZtNNIBkgFBVV95cUxOWFJLOGphaVpRT1hQMnR0dERQT0Jfa1VSNm85U0lJTExRUG5nQ2VMNWZwcWFYOFNHcEZNUGtyVWtIdnlNUnpIUEtpOFRwUXBRcHpUZ25QTTFxbjI2SWIySEZpSW9QZEVVSV9SbHhXTVpRMmVWbjVKem9hMkMwcmZkZ3l2VjJaQlhOOTBZVXlkX3hxUQ?oc=5", "source": "CNBC", "published": "Tue, 13 Jan 2026 08:00:00 GMT"}, {"title": "JPMorgan profit beats estimates on trading boom, shares hit by weaker investment banking - Reuters", "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPV0JfSVhjd2lQSXNfZFcwS0tlNW9sOFhhUFRPNXhmNnJwTlBMWDZzV1VDRkRCRWJTV2NId0xkRW1taVgwc0RLSlBiN3d4RkhNMmgwUW1RUUJjSUpWYWZKRGFuRUNkT0E5SmI0SlpvVnlMRnV5U
+... [truncated for display] (len=5045)
+Tool 'stock_price_tool' returned: (len=22)
+JPM last close: 297.72
+Tool 'ticker_profile_tool' returned: (len=147)
+{"ticker": "JPM", "longName": "JPMorgan Chase & Co.", "sector": "Financial Services", "industry": "Banks - Diversified", "marketCap": 810471915520}
+Tool 'ticker_news_tool' returned: (len=5293)
+[{"title": "Bank of America Declares Preferred Stock Dividends Payable in February and March 2026 - PR Newswire", "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPSlZQQUhUM1NZSS0wMHR1MkhXbG95aVA5Ukc2VFE4cktEME1VTWs2QWtMS0I4THNNeXFuMTZSTS1SVXNKeUZOdEFSZEswVXNGUGprQ2x2bWRhcUwyc3dpZGRGRXh5Y05RUTJVUnhpQ1Vqd2ZGNHhhR3lBMnFNSnB0WlNnQmdodEdodUpOLTlEMnhtOHJaWjZFbDV0cHZoaU5XS3JWbHFLMTlERUpFc2V3aFROWExVY045VUpwRTBmclhaSHY5Q25mczNUWk5PSWtaZU9xb0h5SEo?oc=5", "source": "PR Newswire", "published": "Fri, 16 Jan 2026 21:15:00 GMT"}, {"title": "Bank of America, Wells Fargo Slip, Citi Pops On Bank Earnings Day 2 - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPVV8wSDF0R1p1Uzl1T2xSZ0ljRS1pekk3eXRiQTh1TUNyVXpzLVdubUFCdlhNbGRJMmgyR2JHRC0zbTVkLXgwWjVvT2tZbW5lQWNqX3VNWDAtd0Z6QXFOTFNzYzVXWVdTNGg3UG43R3E3SWctNms5TWFqLTE5ci1pUXkyY1MtbWxLbmoySUc1aVI0Q2dXZENDYXNT
+... [truncated for display] (len=5293)
+Tool 'stock_price_tool' returned: (len=21)
+BAC last close: 51.72
+Tool 'ticker_profile_tool' returned: (len=154)
+{"ticker": "BAC", "longName": "Bank of America Corporation", "sector": "Financial Services", "industry": "Banks - Diversified", "marketCap": 377685082112}
+AIMessage: (len=71)
+✅ Enrichment complete for all 12 tickers (news + last_close + profile).
+>>> ENTER compose_node
+>>> compose enriched type=<class 'dict'> size=12
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+
+--- NODE: compose ---
+AIMessage: (len=292)
+❌ Failed to compose PortfolioProposal. Last error: ValueError: Evidence validation failed:
+JNJ: reason #2 not supported by provided headline titles (no quote or insufficient keyword overlap).
+JNJ: reason #3 not supported by provided headline titles (no quote or insufficient keyword overlap).
+
+--- NODE: revise ---
+AIMessage: (len=57)
+🔄 Reselecting portfolio due to compose/evidence failures.
+
+--- NODE: enrich ---
+Tool 'ticker_news_tool' returned: (len=4145)
+[{"title": "Jim Cramer Reveals Why Apple (AAPL) Stock is Struggling - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1SdFVoRUQ3WjRST21saXpCVkF0QzRuaHFXWE4tdy1KSTdIWWI1aHJLSE56WjljblA4ejJmQXpEQXRBS0JoazFKUmFNVlJaN1V1aUlTaXZRQUF4bFpYOFc4N2txRFFtUFlyelZET3BOVkY4UTBkdzFzRERDRmlZVDg?oc=5", "source": "Yahoo Finance", "published": "Sat, 24 Jan 2026 15:59:44 GMT"}, {"title": "Can Apple Stock Reach $350 in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPSU1LSWdOaUI0NVJFYWQ0MzRtZW9hV0gza3ZnWkliWm1CaUFGNFU0UFpjTUVpc3dqMW42Rm9NU09vZ193b1c2N09EQjV0TlhrN1JZd0tmNEEyd1p6YWJMQmh1SWl6X3gtZ1dCNUx6ajdPOGVIS1BVTUZac2cyVmNOZ3FB?oc=5", "source": "The Motley Fool", "published": "Mon, 19 Jan 2026 18:00:00 GMT"}, {"title": "Why Apple’s Sell-Off May Be Overdone Right Before Earnings - MarketBeat", "url": "https://news.google.com/rss/articles/CBMimw
+... [truncated for display] (len=4145)
+Tool 'stock_price_tool' returned: (len=23)
+AAPL last close: 248.04
+Tool 'ticker_profile_tool' returned: (len=132)
+{"ticker": "AAPL", "longName": "Apple Inc.", "sector": "Technology", "industry": "Consumer Electronics", "marketCap": 3665126490112}
+Tool 'ticker_news_tool' returned: (len=4626)
+[{"title": "Microsoft (MSFT) Stock Is Up, What You Need To Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5hM2d5QUVNa0xPNlp2QmZucVJldkJjOF9PVGF1N0RsNzFzQW5FYTA3WDVNZjFyNXNwY3dOVmd2OWhJOTAtbFZnczF5ZlVRWG5oVEU3OWpvaXpyX2ZRU184eURvUVhibDNHLTNXYTE1eUFUTFI4bE9LTUdOdw?oc=5", "source": "Yahoo Finance", "published": "Fri, 23 Jan 2026 19:55:50 GMT"}, {"title": "Why Microsoft Stock Popped Friday - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNMEJIX0ZqTk5lZmxYMDZzRDZKbTNKX0VweG1UOEFXTjk2Vmd4RHNsa01ySDY0eUM0cTZYdmhaZUhCXzNTa0VCd1l1djFuUlBBbV8yWi1GZTY5b210czZCc3NLZmRTUGtkeVBCUzNZdzVORnVnVUh1anA2bnJOT2EzNW1R?oc=5", "source": "The Motley Fool", "published": "Fri, 23 Jan 2026 18:05:00 GMT"}, {"title": "Assessing Whether Microsoft (MSFT) Is Undervalued After Recent Share Price Weakness - simplywall.st", "url": "https://news.google.com/rs
+... [truncated for display] (len=4626)
+Tool 'stock_price_tool' returned: (len=23)
+MSFT last close: 465.95
+Tool 'ticker_profile_tool' returned: (len=148)
+{"ticker": "MSFT", "longName": "Microsoft Corporation", "sector": "Technology", "industry": "Software - Infrastructure", "marketCap": 3463484014592}
+Tool 'ticker_news_tool' returned: (len=4674)
+[{"title": "Why Google stock is on fire in 2026 - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNOGI4SDVmWW5XaTQyOWt4T2pldlFXZWYzZTdtQXpWWThCbmNOV1VWMHY2Nk0tdzlUS2JJTUNVUzdudmFHQ2EtUTRnazM3WWhkYUo1Qi1jckxFTy1IRENweEptVHlIM29rTWNSbHlDWDRmUEJMQ3Myem5oY1BrbWRCbmt4Y2xKLW92?oc=5", "source": "Yahoo Finance", "published": "Wed, 14 Jan 2026 08:00:00 GMT"}, {"title": "Google Stock Is Up 65%: What’s Driving This Rally? - Forbes", "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQeERPSnk5R0luMWh2Y1g3emhueXpySnE4REhjWTdFMFlhWUxGVUd3aldRaURlN3VZS05uZF9wYTN6aUFSczl6aFUtNWJhRlVWckJmWms3QVRUeENZSmxncXRsMkRWZnpteUE0M0IyNkpkNkZjSXZrWkVyODFzU19LY0czbXBJTnF5V1F5SUFVR0FCeUNDLXlIV1Fydnc3eXNhY291S2hZTW8?oc=5", "source": "Forbes", "published": "Wed, 21 Jan 2026 14:23:11 GMT"}, {"title": "A Once-in-a-Decade Investment Opportunity: 1 Magnificent Artificial Intelligence (AI
+... [truncated for display] (len=4674)
+Tool 'stock_price_tool' returned: (len=24)
+GOOGL last close: 327.93
+Tool 'ticker_profile_tool' returned: (len=158)
+{"ticker": "GOOGL", "longName": "Alphabet Inc.", "sector": "Communication Services", "industry": "Internet Content & Information", "marketCap": 3971928031232}
+Tool 'ticker_news_tool' returned: (len=5097)
+[{"title": "Why Nvidia (NVDA) Stock Is Down Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9zU3ZrdlFiM2NiOVM3QVVkUFZUck9CZEx2YTZVUDRmX1R1MlZjTlBLQmxCSG1lVnFJa2dGQXJ0cHRHOGp0LXFJZ3BYV3Q5VHFqejFrcUw1NXZKc1c3Mnk5dEExN2M1ZUNoYUlhbXRMSEd4bHZiUmg5Uk5IRm0?oc=5", "source": "Yahoo Finance", "published": "Tue, 20 Jan 2026 20:45:42 GMT"}, {"title": "Nvidia Stock Gains. Why It Just Got a China Chips Boost. - Barron's", "url": "https://news.google.com/rss/articles/CBMihgNBVV95cUxQNm5QM2FUU1dwLVlYS3l3T0FzRHJtem05QUlUMmdsV3VIOTZJUlY3U1JvVEFxV19UOEdkMWRvdC1aM3JEWjVmZFRZMHBITXE5MkJSQ0l3QmFEalMyQkEzaTFLT3M0XzJsZW1wckhNa3h3RTk1MGVXVHlPVkNVYUFRSk9ock51VlZpbEZwZnBXSzMwV3FvV1JSUGE0Yk50MUFSaTlmX1lENWM5cjFaWVpnbnA2LXNoejNqclV4LUNWVkZkU0R5aGFZbE9hdVU3QUpoemg3ZFZtLUduTVo2QlgwRGVSTXlRUmRlQzZmRkNPYktRakhnc0o2eEYwRS1rN1c3THBKelJ4ZFpsc2xxc3kzNW5TTlh3dnlfUkNPelRndGVTVnpSd2dLTkZRUlFq
+... [truncated for display] (len=5097)
+Tool 'stock_price_tool' returned: (len=23)
+NVDA last close: 187.67
+Tool 'ticker_profile_tool' returned: (len=134)
+{"ticker": "NVDA", "longName": "NVIDIA Corporation", "sector": "Technology", "industry": "Semiconductors", "marketCap": 4569201377280}
+Tool 'ticker_news_tool' returned: (len=4693)
+[{"title": "Exxon Mobil (XOM) Laps the Stock Market: Here's Why - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5LSGQzMlVYYjVGY3p5Nm9xdjhsU2M4djJObzZFYTR1SGN2SXg4NmdMSllJZ1Y0cEdSSkNUWk9SeWs0WkRaM3lBYzV6SS0yRmlzNTVMVkVuTXpqclFqSVpXUkZpZUgwVlRBU3lCTGFDNTRKOXZSdUVvVFpqX3g?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "1 Top Energy Stock You Can Confidently Buy and Hold Through 2030 and Beyond - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUmctb3RsN3VNdE9ydU5JX19JTEZmd3JMemFrTWRULUIyNm83emVDbnRBZmJXQmZSb21EUVpkd3BFcHluNVNuQnpXTDNkNjZXdWlOUjRLUG9tbHg0cGRuQ1Z1THp3RGxMZDJxVkF1ZXQ5cjRPWTJFbDducnZ4MTl6STJDOUctWGpPRUFsejA5cy1obUFyamh5Mw?oc=5", "source": "The Motley Fool", "published": "Tue, 30 Dec 2025 08:00:00 GMT"}, {"title": "Chevron, Exxon and SLB Stocks Are Surging but Oil Prices Are Ha
+... [truncated for display] (len=4693)
+Tool 'stock_price_tool' returned: (len=22)
+XOM last close: 134.97
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "XOM", "longName": "Exxon Mobil Corporation", "sector": "Energy", "industry": "Oil & Gas Integrated", "marketCap": 575410470912}
+Tool 'ticker_news_tool' returned: (len=4736)
+[{"title": "Can Chevron Stock Hit $205 in 2026? - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9fVkRiZlRwTVBNMVoxQmt0UE80Q0J5bHF4MVJIUjlSU0hNZWdVY3JZa2NOOVQ5dE1zNTVkSXp5aUNLZVdwLUFSRlROd1ZsRDhwSWgtdXkydi11Q29sN0tmbExPNExlQVlGRnFyQ09pMTFPZTh0Vm9OOWgwVDk?oc=5", "source": "Yahoo Finance", "published": "Sat, 10 Jan 2026 08:00:00 GMT"}, {"title": "3 Reasons to Buy Chevron Stock Like There's No Tomorrow - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPd1JMSmItZGJMeFdZYkRTSGJrT2ZYY1VjWEN6U2FqeDh3VlJ3U0s5eW1VUkNmN1RQdnlPNDFObExBSHdxTTFFc3JLMnpxTkQwUWpDalctZHJfY2sxMG9ySU0yODkxUDhiU3paUjRzTkU2Q3ZSajVDdlJaVDR6cDRJaGlqR1dJNmRtWm5KWWhtV1BrZw?oc=5", "source": "The Motley Fool", "published": "Thu, 22 Jan 2026 17:35:00 GMT"}, {"title": "What the Capture of Venezuela’s Maduro’s Means for Chevron Stock - Barron's", "url": "https://news.google.c
+... [truncated for display] (len=4736)
+Tool 'stock_price_tool' returned: (len=22)
+CVX last close: 166.72
+Tool 'ticker_profile_tool' returned: (len=135)
+{"ticker": "CVX", "longName": "Chevron Corporation", "sector": "Energy", "industry": "Oil & Gas Integrated", "marketCap": 335911190528}
+Tool 'ticker_news_tool' returned: (len=4316)
+[{"title": "Amazon (AMZN) Stock Falls Amid Market Uptick: What Investors Need to Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBXc094SDV1RkpCdXBYMFBVQi1JcFJYYXBTYUVsczhWWG9INUpnbTg1MTZGb2tVVVVCZ3BzTFN6Z0hDd3lUYkVLWWRGS1kya19MTkp6Mk40YldRSGxnQlV6VTNka1JET3FaQ0xORjNUQ0Y3WHFMVDltRGg4X1NTbVE?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "3 Things to Know About Amazon Stock Before You Buy - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxORGxwOGM3dzJGeHBYUEZ1STZyYmtOZlhDTDBMcFZEU2M3MTBXemVJNzZ6RjQwalBtZmh6QXlCRXk3MUVVVWJYMFFrZ2diaWhVdjhvVkhLQ2NPaWhBSlU5NmJ4Wm15YnIzSDBxcVlzcHNyYUh1UHlSQjlNanloRU12clFYQ0diYVIzbVJGT3IzVzlsME9SWnQ3eQ?oc=5", "source": "The Motley Fool", "published": "Fri, 19 Dec 2025 08:00:00 GMT"}, {"title": "Amazon And These Two Stocks Are Analyst's Top Picks With 'Resi
+... [truncated for display] (len=4316)
+Tool 'stock_price_tool' returned: (len=23)
+AMZN last close: 239.16
+Tool 'ticker_profile_tool' returned: (len=140)
+{"ticker": "AMZN", "longName": "Amazon.com, Inc.", "sector": "Consumer Cyclical", "industry": "Internet Retail", "marketCap": 2556672081920}
+Tool 'ticker_news_tool' returned: (len=4539)
+[{"title": "Buy Or Sell Walmart Stock? - Forbes", "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNb3hlVHlSaTRnZXhoMjZsajJ5ZG1Ib3kteHlmWE1rSVVQcXIxZDJESXZjV1ZXakhEUWI4RDJBNEZyNGZvdnhPMnR0MUM0Vm9yRDJlX1dJU1lBRWhkazNvYm1qWnVEV0Y5akxVQnpzaVlLTkhsZXdNRExqc2xfS3BRZWltQXM4UU82RGhjUQ?oc=5", "source": "Forbes", "published": "Wed, 21 Jan 2026 16:07:51 GMT"}, {"title": "Walmart (WMT) Stock Slides as Market Rises: Facts to Know Before You Trade - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPUkMxZHJmTkhjZFJtS0prS1NMRm9zS0VOeUtSUnk0WTJ0dEpxOHZxN1FWVTdnekh3SWRoYUFnMjNaaUFJRDRmVFotOXlHcjY0akx1d3AwSzQwb2VNUE9xMy1ONGkyU2U2VHN4MGxTWFlxa0x1MW9YdFJ5MnktUGZnYXBWYw?oc=5", "source": "Yahoo Finance", "published": "Thu, 22 Jan 2026 22:45:06 GMT"}, {"title": "3 Reasons to Buy Walmart Stock Like There's No Tomorrow - The Motley Fool", "url": "https://news.google.com/rss/
+... [truncated for display] (len=4539)
+Tool 'stock_price_tool' returned: (len=22)
+WMT last close: 117.73
+Tool 'ticker_profile_tool' returned: (len=135)
+{"ticker": "WMT", "longName": "Walmart Inc.", "sector": "Consumer Defensive", "industry": "Discount Stores", "marketCap": 938643816448}
+Tool 'ticker_news_tool' returned: (len=4413)
+[{"title": "How Two Rivals Undercut J&J's Beat And Big Guidance - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOeXFRaGpKTS1jWWgzTmp2eGRqZy1xOHg3dU02cWU2TTRiYTJ0ZThfOGxOSjFmb2I5ZGJ0anhweDhPUUhHTGw4QXFBazU1bXBJcjZIQnhlb3F3bHV2N1lBZ0tNOG1KRFRaOXhDUlBPaFpYNEJLWk96dlVvUWpJUkptc0NsaTZNVkpaVU1xVG1iQ18zMjg?oc=5", "source": "Investor's Business Daily", "published": "Thu, 22 Jan 2026 00:02:00 GMT"}, {"title": "Johnson & Johnson forecasts 2026 profit above Wall Street estimates - CNBC", "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1JT0gwMEJNTDN3aDNUMGROYkdDakN2ZDVITmpsSmdtSm9KTWh2X21mS093THFkLUJRbGZ5Z2hPX3VkVlBnR0gtMHppcVdIdER4bHdTX1pHZDRZSWFMNWNKWm5lOGd6c1Jfc082NW1RX0Qza2s3WmVR0gF8QVVfeXFMUHQyb0lJcWpmWXI4eGhOZ2xyVTFUMUhVMG10TURHcms0MENlNFdBVDZTZjZQczhHZ2dnR0MyTWVzUjdlWVNXaEc4TlM5ZUtldldqUHNXbHFxUE1NWDJlUFpkZGNtQ1JkWVgxME1naERFc3NodGg5T1dDeF9
+... [truncated for display] (len=4413)
+Tool 'stock_price_tool' returned: (len=22)
+JNJ last close: 220.14
+Tool 'ticker_profile_tool' returned: (len=145)
+{"ticker": "JNJ", "longName": "Johnson & Johnson", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 530382225408}
+Tool 'ticker_news_tool' returned: (len=4122)
+[{"title": "Pfizer's Stock Just Dropped 6%. Can the Pharmaceutical Giant Bounce Back in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQS3FQTVYxbExXSmJzVnlITlluVUhVVWZ5R0R2S2syMGpWY0R5X1BJa1lhdGhpa0JtSDQ2RnA3UFJiZ19XYmYwYl83T0Z1UXB3STBkY1Y3ZjhrVExFWUM0cFFiTU43dXR3V3FVbWJWa2VlQzd4dlBvWTRrYmNRSFpUU0t3bWh3aDdRcTRLUjd0Y21zZ2hPSUdFXw?oc=5", "source": "The Motley Fool", "published": "Thu, 08 Jan 2026 08:00:00 GMT"}, {"title": "Why Pfizer (PFE) Stock Is Sliding Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9KcVZyeHZHa0h6X3p0dzFVWWZqZ1J4Skw5OEtXR1IwZGVrNDBTanpJQU9ic2ZJcGQxeW5nRTV6WDdjd2NockI0SFFOWHBHaWZON1daSVpqVTJIVkNlUkdNS0FaVzlPTHM0X1lSbWxObFM3RF84RkFrbGE2RQ?oc=5", "source": "Yahoo Finance", "published": "Tue, 16 Dec 2025 08:00:00 GMT"}, {"title": "Why Wall Street Gave Up on Pfizer—and Why That May Be a Mistake - Mark
+... [truncated for display] (len=4122)
+Tool 'stock_price_tool' returned: (len=21)
+PFE last close: 25.65
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "PFE", "longName": "Pfizer Inc.", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 145838407680}
+Tool 'ticker_news_tool' returned: (len=4964)
+[{"title": "JPMorgan stock will bounce back, Jim Cramer says - CNBC", "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOR0pjc1o1T1hnTGQtMG5iMDNRVHVjbERKN1NYQldtelR2UDdJQ0FPekF6QV9lMVk2VU94NUkzNW91UXl3WGNPOXNaSG5qTDR0MWppbnVqZ0RPd2RBcFptdlpuLVFkbVRfR09KaUFCVXpPYzlUOXYyeDNhdGVmT1d3U0lfSWVFalhOdHZtNNIBkgFBVV95cUxOWFJLOGphaVpRT1hQMnR0dERQT0Jfa1VSNm85U0lJTExRUG5nQ2VMNWZwcWFYOFNHcEZNUGtyVWtIdnlNUnpIUEtpOFRwUXBRcHpUZ25QTTFxbjI2SWIySEZpSW9QZEVVSV9SbHhXTVpRMmVWbjVKem9hMkMwcmZkZ3l2VjJaQlhOOTBZVXlkX3hxUQ?oc=5", "source": "CNBC", "published": "Tue, 13 Jan 2026 08:00:00 GMT"}, {"title": "JPMorgan profit beats estimates on trading boom, shares hit by weaker investment banking - Reuters", "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPV0JfSVhjd2lQSXNfZFcwS0tlNW9sOFhhUFRPNXhmNnJwTlBMWDZzV1VDRkRCRWJTV2NId0xkRW1taVgwc0RLSlBiN3d4RkhNMmgwUW1RUUJjSUpWYWZKRGFuRUNkT0E5SmI0SlpvVnlMRnV5U
+... [truncated for display] (len=4964)
+Tool 'stock_price_tool' returned: (len=22)
+JPM last close: 297.72
+Tool 'ticker_profile_tool' returned: (len=147)
+{"ticker": "JPM", "longName": "JPMorgan Chase & Co.", "sector": "Financial Services", "industry": "Banks - Diversified", "marketCap": 810471915520}
+Tool 'ticker_news_tool' returned: (len=5445)
+[{"title": "Bank of America Declares Preferred Stock Dividends Payable in February and March 2026 - PR Newswire", "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPSlZQQUhUM1NZSS0wMHR1MkhXbG95aVA5Ukc2VFE4cktEME1VTWs2QWtMS0I4THNNeXFuMTZSTS1SVXNKeUZOdEFSZEswVXNGUGprQ2x2bWRhcUwyc3dpZGRGRXh5Y05RUTJVUnhpQ1Vqd2ZGNHhhR3lBMnFNSnB0WlNnQmdodEdodUpOLTlEMnhtOHJaWjZFbDV0cHZoaU5XS3JWbHFLMTlERUpFc2V3aFROWExVY045VUpwRTBmclhaSHY5Q25mczNUWk5PSWtaZU9xb0h5SEo?oc=5", "source": "PR Newswire", "published": "Fri, 16 Jan 2026 21:15:00 GMT"}, {"title": "Bank of America, Wells Fargo Slip, Citi Pops On Bank Earnings Day 2 - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPVV8wSDF0R1p1Uzl1T2xSZ0ljRS1pekk3eXRiQTh1TUNyVXpzLVdubUFCdlhNbGRJMmgyR2JHRC0zbTVkLXgwWjVvT2tZbW5lQWNqX3VNWDAtd0Z6QXFOTFNzYzVXWVdTNGg3UG43R3E3SWctNms5TWFqLTE5ci1pUXkyY1MtbWxLbmoySUc1aVI0Q2dXZENDYXNT
+... [truncated for display] (len=5445)
+Tool 'stock_price_tool' returned: (len=21)
+BAC last close: 51.72
+Tool 'ticker_profile_tool' returned: (len=154)
+{"ticker": "BAC", "longName": "Bank of America Corporation", "sector": "Financial Services", "industry": "Banks - Diversified", "marketCap": 377685082112}
+AIMessage: (len=71)
+✅ Enrichment complete for all 12 tickers (news + last_close + profile).
+>>> ENTER compose_node
+>>> compose enriched type=<class 'dict'> size=12
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+
+--- NODE: compose ---
+AIMessage: (len=292)
+❌ Failed to compose PortfolioProposal. Last error: ValueError: Evidence validation failed:
+JNJ: reason #2 not supported by provided headline titles (no quote or insufficient keyword overlap).
+JNJ: reason #3 not supported by provided headline titles (no quote or insufficient keyword overlap).
+
+--- NODE: revise ---
+AIMessage: (len=57)
+🔄 Reselecting portfolio due to compose/evidence failures.
+
+--- NODE: enrich ---
+Tool 'ticker_news_tool' returned: (len=4145)
+[{"title": "Jim Cramer Reveals Why Apple (AAPL) Stock is Struggling - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1SdFVoRUQ3WjRST21saXpCVkF0QzRuaHFXWE4tdy1KSTdIWWI1aHJLSE56WjljblA4ejJmQXpEQXRBS0JoazFKUmFNVlJaN1V1aUlTaXZRQUF4bFpYOFc4N2txRFFtUFlyelZET3BOVkY4UTBkdzFzRERDRmlZVDg?oc=5", "source": "Yahoo Finance", "published": "Sat, 24 Jan 2026 15:59:44 GMT"}, {"title": "Can Apple Stock Reach $350 in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPSU1LSWdOaUI0NVJFYWQ0MzRtZW9hV0gza3ZnWkliWm1CaUFGNFU0UFpjTUVpc3dqMW42Rm9NU09vZ193b1c2N09EQjV0TlhrN1JZd0tmNEEyd1p6YWJMQmh1SWl6X3gtZ1dCNUx6ajdPOGVIS1BVTUZac2cyVmNOZ3FB?oc=5", "source": "The Motley Fool", "published": "Mon, 19 Jan 2026 18:00:00 GMT"}, {"title": "Why Apple’s Sell-Off May Be Overdone Right Before Earnings - MarketBeat", "url": "https://news.google.com/rss/articles/CBMimw
+... [truncated for display] (len=4145)
+Tool 'stock_price_tool' returned: (len=23)
+AAPL last close: 248.04
+Tool 'ticker_profile_tool' returned: (len=132)
+{"ticker": "AAPL", "longName": "Apple Inc.", "sector": "Technology", "industry": "Consumer Electronics", "marketCap": 3665126490112}
+Tool 'ticker_news_tool' returned: (len=4626)
+[{"title": "Microsoft (MSFT) Stock Is Up, What You Need To Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5hM2d5QUVNa0xPNlp2QmZucVJldkJjOF9PVGF1N0RsNzFzQW5FYTA3WDVNZjFyNXNwY3dOVmd2OWhJOTAtbFZnczF5ZlVRWG5oVEU3OWpvaXpyX2ZRU184eURvUVhibDNHLTNXYTE1eUFUTFI4bE9LTUdOdw?oc=5", "source": "Yahoo Finance", "published": "Fri, 23 Jan 2026 19:55:50 GMT"}, {"title": "Why Microsoft Stock Popped Friday - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNMEJIX0ZqTk5lZmxYMDZzRDZKbTNKX0VweG1UOEFXTjk2Vmd4RHNsa01ySDY0eUM0cTZYdmhaZUhCXzNTa0VCd1l1djFuUlBBbV8yWi1GZTY5b210czZCc3NLZmRTUGtkeVBCUzNZdzVORnVnVUh1anA2bnJOT2EzNW1R?oc=5", "source": "The Motley Fool", "published": "Fri, 23 Jan 2026 18:05:00 GMT"}, {"title": "Assessing Whether Microsoft (MSFT) Is Undervalued After Recent Share Price Weakness - simplywall.st", "url": "https://news.google.com/rs
+... [truncated for display] (len=4626)
+Tool 'stock_price_tool' returned: (len=23)
+MSFT last close: 465.95
+Tool 'ticker_profile_tool' returned: (len=148)
+{"ticker": "MSFT", "longName": "Microsoft Corporation", "sector": "Technology", "industry": "Software - Infrastructure", "marketCap": 3463484014592}
+Tool 'ticker_news_tool' returned: (len=4789)
+[{"title": "Why Google stock is on fire in 2026 - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNOGI4SDVmWW5XaTQyOWt4T2pldlFXZWYzZTdtQXpWWThCbmNOV1VWMHY2Nk0tdzlUS2JJTUNVUzdudmFHQ2EtUTRnazM3WWhkYUo1Qi1jckxFTy1IRENweEptVHlIM29rTWNSbHlDWDRmUEJMQ3Myem5oY1BrbWRCbmt4Y2xKLW92?oc=5", "source": "Yahoo Finance", "published": "Wed, 14 Jan 2026 08:00:00 GMT"}, {"title": "Google Stock Is Up 65%: What’s Driving This Rally? - Forbes", "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQeERPSnk5R0luMWh2Y1g3emhueXpySnE4REhjWTdFMFlhWUxGVUd3aldRaURlN3VZS05uZF9wYTN6aUFSczl6aFUtNWJhRlVWckJmWms3QVRUeENZSmxncXRsMkRWZnpteUE0M0IyNkpkNkZjSXZrWkVyODFzU19LY0czbXBJTnF5V1F5SUFVR0FCeUNDLXlIV1Fydnc3eXNhY291S2hZTW8?oc=5", "source": "Forbes", "published": "Wed, 21 Jan 2026 14:23:11 GMT"}, {"title": "A Once-in-a-Decade Investment Opportunity: 1 Magnificent Artificial Intelligence (AI
+... [truncated for display] (len=4789)
+Tool 'stock_price_tool' returned: (len=24)
+GOOGL last close: 327.93
+Tool 'ticker_profile_tool' returned: (len=158)
+{"ticker": "GOOGL", "longName": "Alphabet Inc.", "sector": "Communication Services", "industry": "Internet Content & Information", "marketCap": 3971928031232}
+Tool 'ticker_news_tool' returned: (len=5163)
+[{"title": "Why Nvidia (NVDA) Stock Is Down Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9zU3ZrdlFiM2NiOVM3QVVkUFZUck9CZEx2YTZVUDRmX1R1MlZjTlBLQmxCSG1lVnFJa2dGQXJ0cHRHOGp0LXFJZ3BYV3Q5VHFqejFrcUw1NXZKc1c3Mnk5dEExN2M1ZUNoYUlhbXRMSEd4bHZiUmg5Uk5IRm0?oc=5", "source": "Yahoo Finance", "published": "Tue, 20 Jan 2026 20:45:42 GMT"}, {"title": "Stocks making the biggest moves premarket: Nvidia, J.B. Hunt, 3M, Micron & more - CNBC", "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNcFR4Q0xHTDBudmQxUUMyZWtUZnF1RkxJLUpwRmtvTDVuTkg1UnhTejJWVXRkX3ZRNFpyb25qblV3U2hlLU1CSnFGb051VDBzbTQtSjhVcDFSQ2JGOS1uWmRxeENBV2kwbzlkYlpyOXlUc3VPUGw1UFFSRW5uY2hQWFNYMG4zeEo1ZmhjWnJhS3hnczhZUFg5ZFVxZw?oc=5", "source": "CNBC", "published": "Tue, 20 Jan 2026 12:36:19 GMT"}, {"title": "Nvidia Stock Gains. Why It Just Got a China Chips Boost. - Barron's", "url": "https://news.
+... [truncated for display] (len=5163)
+Tool 'stock_price_tool' returned: (len=23)
+NVDA last close: 187.67
+Tool 'ticker_profile_tool' returned: (len=134)
+{"ticker": "NVDA", "longName": "NVIDIA Corporation", "sector": "Technology", "industry": "Semiconductors", "marketCap": 4569201377280}
+Tool 'ticker_news_tool' returned: (len=4693)
+[{"title": "Exxon Mobil (XOM) Laps the Stock Market: Here's Why - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5LSGQzMlVYYjVGY3p5Nm9xdjhsU2M4djJObzZFYTR1SGN2SXg4NmdMSllJZ1Y0cEdSSkNUWk9SeWs0WkRaM3lBYzV6SS0yRmlzNTVMVkVuTXpqclFqSVpXUkZpZUgwVlRBU3lCTGFDNTRKOXZSdUVvVFpqX3g?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "1 Top Energy Stock You Can Confidently Buy and Hold Through 2030 and Beyond - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUmctb3RsN3VNdE9ydU5JX19JTEZmd3JMemFrTWRULUIyNm83emVDbnRBZmJXQmZSb21EUVpkd3BFcHluNVNuQnpXTDNkNjZXdWlOUjRLUG9tbHg0cGRuQ1Z1THp3RGxMZDJxVkF1ZXQ5cjRPWTJFbDducnZ4MTl6STJDOUctWGpPRUFsejA5cy1obUFyamh5Mw?oc=5", "source": "The Motley Fool", "published": "Tue, 30 Dec 2025 08:00:00 GMT"}, {"title": "Chevron, Exxon and SLB Stocks Are Surging but Oil Prices Are Ha
+... [truncated for display] (len=4693)
+Tool 'stock_price_tool' returned: (len=22)
+XOM last close: 134.97
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "XOM", "longName": "Exxon Mobil Corporation", "sector": "Energy", "industry": "Oil & Gas Integrated", "marketCap": 575410470912}
+Tool 'ticker_news_tool' returned: (len=4736)
+[{"title": "Can Chevron Stock Hit $205 in 2026? - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9fVkRiZlRwTVBNMVoxQmt0UE80Q0J5bHF4MVJIUjlSU0hNZWdVY3JZa2NOOVQ5dE1zNTVkSXp5aUNLZVdwLUFSRlROd1ZsRDhwSWgtdXkydi11Q29sN0tmbExPNExlQVlGRnFyQ09pMTFPZTh0Vm9OOWgwVDk?oc=5", "source": "Yahoo Finance", "published": "Sat, 10 Jan 2026 08:00:00 GMT"}, {"title": "3 Reasons to Buy Chevron Stock Like There's No Tomorrow - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPd1JMSmItZGJMeFdZYkRTSGJrT2ZYY1VjWEN6U2FqeDh3VlJ3U0s5eW1VUkNmN1RQdnlPNDFObExBSHdxTTFFc3JLMnpxTkQwUWpDalctZHJfY2sxMG9ySU0yODkxUDhiU3paUjRzTkU2Q3ZSajVDdlJaVDR6cDRJaGlqR1dJNmRtWm5KWWhtV1BrZw?oc=5", "source": "The Motley Fool", "published": "Thu, 22 Jan 2026 17:35:00 GMT"}, {"title": "What the Capture of Venezuela’s Maduro’s Means for Chevron Stock - Barron's", "url": "https://news.google.c
+... [truncated for display] (len=4736)
+Tool 'stock_price_tool' returned: (len=22)
+CVX last close: 166.72
+Tool 'ticker_profile_tool' returned: (len=135)
+{"ticker": "CVX", "longName": "Chevron Corporation", "sector": "Energy", "industry": "Oil & Gas Integrated", "marketCap": 335911190528}
+Tool 'ticker_news_tool' returned: (len=4316)
+[{"title": "Amazon (AMZN) Stock Falls Amid Market Uptick: What Investors Need to Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBXc094SDV1RkpCdXBYMFBVQi1JcFJYYXBTYUVsczhWWG9INUpnbTg1MTZGb2tVVVVCZ3BzTFN6Z0hDd3lUYkVLWWRGS1kya19MTkp6Mk40YldRSGxnQlV6VTNka1JET3FaQ0xORjNUQ0Y3WHFMVDltRGg4X1NTbVE?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "3 Things to Know About Amazon Stock Before You Buy - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxORGxwOGM3dzJGeHBYUEZ1STZyYmtOZlhDTDBMcFZEU2M3MTBXemVJNzZ6RjQwalBtZmh6QXlCRXk3MUVVVWJYMFFrZ2diaWhVdjhvVkhLQ2NPaWhBSlU5NmJ4Wm15YnIzSDBxcVlzcHNyYUh1UHlSQjlNanloRU12clFYQ0diYVIzbVJGT3IzVzlsME9SWnQ3eQ?oc=5", "source": "The Motley Fool", "published": "Fri, 19 Dec 2025 08:00:00 GMT"}, {"title": "Amazon And These Two Stocks Are Analyst's Top Picks With 'Resi
+... [truncated for display] (len=4316)
+Tool 'stock_price_tool' returned: (len=23)
+AMZN last close: 239.16
+Tool 'ticker_profile_tool' returned: (len=140)
+{"ticker": "AMZN", "longName": "Amazon.com, Inc.", "sector": "Consumer Cyclical", "industry": "Internet Retail", "marketCap": 2556672081920}
+Tool 'ticker_news_tool' returned: (len=4500)
+[{"title": "Buy Or Sell Walmart Stock? - Forbes", "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNb3hlVHlSaTRnZXhoMjZsajJ5ZG1Ib3kteHlmWE1rSVVQcXIxZDJESXZjV1ZXakhEUWI4RDJBNEZyNGZvdnhPMnR0MUM0Vm9yRDJlX1dJU1lBRWhkazNvYm1qWnVEV0Y5akxVQnpzaVlLTkhsZXdNRExqc2xfS3BRZWltQXM4UU82RGhjUQ?oc=5", "source": "Forbes", "published": "Wed, 21 Jan 2026 16:07:51 GMT"}, {"title": "Walmart Stock Up 25% in 2025: What's the Smart Move for 2026? - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5WVC1tRkpSdW5FQmZzUHlpX21FeG1sZ1ZLRFQyVnZEelY3VTJTLXJtd3hTVG9qM0xOYWVtcHJCdnRsRnFJZXVndHVFZHJCZU9ZTVJ5RHhzVC14UUI4WVo4YWhfOERIVkNtemNmamJEVkZxTWhPTWxDR1kzdFJ0dw?oc=5", "source": "Yahoo Finance", "published": "Thu, 11 Dec 2025 08:00:00 GMT"}, {"title": "3 Reasons to Buy Walmart Stock Like There's No Tomorrow - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95
+... [truncated for display] (len=4500)
+Tool 'stock_price_tool' returned: (len=22)
+WMT last close: 117.73
+Tool 'ticker_profile_tool' returned: (len=135)
+{"ticker": "WMT", "longName": "Walmart Inc.", "sector": "Consumer Defensive", "industry": "Discount Stores", "marketCap": 938643816448}
+Tool 'ticker_news_tool' returned: (len=4413)
+[{"title": "How Two Rivals Undercut J&J's Beat And Big Guidance - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOeXFRaGpKTS1jWWgzTmp2eGRqZy1xOHg3dU02cWU2TTRiYTJ0ZThfOGxOSjFmb2I5ZGJ0anhweDhPUUhHTGw4QXFBazU1bXBJcjZIQnhlb3F3bHV2N1lBZ0tNOG1KRFRaOXhDUlBPaFpYNEJLWk96dlVvUWpJUkptc0NsaTZNVkpaVU1xVG1iQ18zMjg?oc=5", "source": "Investor's Business Daily", "published": "Thu, 22 Jan 2026 00:02:00 GMT"}, {"title": "Johnson & Johnson forecasts 2026 profit above Wall Street estimates - CNBC", "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1JT0gwMEJNTDN3aDNUMGROYkdDakN2ZDVITmpsSmdtSm9KTWh2X21mS093THFkLUJRbGZ5Z2hPX3VkVlBnR0gtMHppcVdIdER4bHdTX1pHZDRZSWFMNWNKWm5lOGd6c1Jfc082NW1RX0Qza2s3WmVR0gF8QVVfeXFMUHQyb0lJcWpmWXI4eGhOZ2xyVTFUMUhVMG10TURHcms0MENlNFdBVDZTZjZQczhHZ2dnR0MyTWVzUjdlWVNXaEc4TlM5ZUtldldqUHNXbHFxUE1NWDJlUFpkZGNtQ1JkWVgxME1naERFc3NodGg5T1dDeF9
+... [truncated for display] (len=4413)
+Tool 'stock_price_tool' returned: (len=22)
+JNJ last close: 220.14
+Tool 'ticker_profile_tool' returned: (len=145)
+{"ticker": "JNJ", "longName": "Johnson & Johnson", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 530382225408}
+Tool 'ticker_news_tool' returned: (len=4155)
+[{"title": "Pfizer's Stock Just Dropped 6%. Can the Pharmaceutical Giant Bounce Back in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQS3FQTVYxbExXSmJzVnlITlluVUhVVWZ5R0R2S2syMGpWY0R5X1BJa1lhdGhpa0JtSDQ2RnA3UFJiZ19XYmYwYl83T0Z1UXB3STBkY1Y3ZjhrVExFWUM0cFFiTU43dXR3V3FVbWJWa2VlQzd4dlBvWTRrYmNRSFpUU0t3bWh3aDdRcTRLUjd0Y21zZ2hPSUdFXw?oc=5", "source": "The Motley Fool", "published": "Thu, 08 Jan 2026 08:00:00 GMT"}, {"title": "Why Pfizer (PFE) Stock Is Sliding Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9KcVZyeHZHa0h6X3p0dzFVWWZqZ1J4Skw5OEtXR1IwZGVrNDBTanpJQU9ic2ZJcGQxeW5nRTV6WDdjd2NockI0SFFOWHBHaWZON1daSVpqVTJIVkNlUkdNS0FaVzlPTHM0X1lSbWxObFM3RF84RkFrbGE2RQ?oc=5", "source": "Yahoo Finance", "published": "Tue, 16 Dec 2025 08:00:00 GMT"}, {"title": "Why Wall Street Gave Up on Pfizer—and Why That May Be a Mistake - Mark
+... [truncated for display] (len=4155)
+Tool 'stock_price_tool' returned: (len=21)
+PFE last close: 25.65
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "PFE", "longName": "Pfizer Inc.", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 145838407680}
+Tool 'ticker_news_tool' returned: (len=4892)
+[{"title": "JPMorgan stock will bounce back, Jim Cramer says - CNBC", "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOR0pjc1o1T1hnTGQtMG5iMDNRVHVjbERKN1NYQldtelR2UDdJQ0FPekF6QV9lMVk2VU94NUkzNW91UXl3WGNPOXNaSG5qTDR0MWppbnVqZ0RPd2RBcFptdlpuLVFkbVRfR09KaUFCVXpPYzlUOXYyeDNhdGVmT1d3U0lfSWVFalhOdHZtNNIBkgFBVV95cUxOWFJLOGphaVpRT1hQMnR0dERQT0Jfa1VSNm85U0lJTExRUG5nQ2VMNWZwcWFYOFNHcEZNUGtyVWtIdnlNUnpIUEtpOFRwUXBRcHpUZ25QTTFxbjI2SWIySEZpSW9QZEVVSV9SbHhXTVpRMmVWbjVKem9hMkMwcmZkZ3l2VjJaQlhOOTBZVXlkX3hxUQ?oc=5", "source": "CNBC", "published": "Tue, 13 Jan 2026 08:00:00 GMT"}, {"title": "JPMorgan profit beats estimates on trading boom, shares hit by weaker investment banking - Reuters", "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPV0JfSVhjd2lQSXNfZFcwS0tlNW9sOFhhUFRPNXhmNnJwTlBMWDZzV1VDRkRCRWJTV2NId0xkRW1taVgwc0RLSlBiN3d4RkhNMmgwUW1RUUJjSUpWYWZKRGFuRUNkT0E5SmI0SlpvVnlMRnV5U
+... [truncated for display] (len=4892)
+Tool 'stock_price_tool' returned: (len=22)
+JPM last close: 297.72
+Tool 'ticker_profile_tool' returned: (len=147)
+{"ticker": "JPM", "longName": "JPMorgan Chase & Co.", "sector": "Financial Services", "industry": "Banks - Diversified", "marketCap": 810471915520}
+Tool 'ticker_news_tool' returned: (len=5293)
+[{"title": "Bank of America Declares Preferred Stock Dividends Payable in February and March 2026 - PR Newswire", "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPSlZQQUhUM1NZSS0wMHR1MkhXbG95aVA5Ukc2VFE4cktEME1VTWs2QWtMS0I4THNNeXFuMTZSTS1SVXNKeUZOdEFSZEswVXNGUGprQ2x2bWRhcUwyc3dpZGRGRXh5Y05RUTJVUnhpQ1Vqd2ZGNHhhR3lBMnFNSnB0WlNnQmdodEdodUpOLTlEMnhtOHJaWjZFbDV0cHZoaU5XS3JWbHFLMTlERUpFc2V3aFROWExVY045VUpwRTBmclhaSHY5Q25mczNUWk5PSWtaZU9xb0h5SEo?oc=5", "source": "PR Newswire", "published": "Fri, 16 Jan 2026 21:15:00 GMT"}, {"title": "Bank of America, Wells Fargo Slip, Citi Pops On Bank Earnings Day 2 - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPVV8wSDF0R1p1Uzl1T2xSZ0ljRS1pekk3eXRiQTh1TUNyVXpzLVdubUFCdlhNbGRJMmgyR2JHRC0zbTVkLXgwWjVvT2tZbW5lQWNqX3VNWDAtd0Z6QXFOTFNzYzVXWVdTNGg3UG43R3E3SWctNms5TWFqLTE5ci1pUXkyY1MtbWxLbmoySUc1aVI0Q2dXZENDYXNT
+... [truncated for display] (len=5293)
+Tool 'stock_price_tool' returned: (len=21)
+BAC last close: 51.72
+Tool 'ticker_profile_tool' returned: (len=154)
+{"ticker": "BAC", "longName": "Bank of America Corporation", "sector": "Financial Services", "industry": "Banks - Diversified", "marketCap": 377685082112}
+AIMessage: (len=71)
+✅ Enrichment complete for all 12 tickers (news + last_close + profile).
+>>> ENTER compose_node
+>>> compose enriched type=<class 'dict'> size=12
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+
+--- NODE: compose ---
+AIMessage: (len=191)
+❌ Failed to compose PortfolioProposal. Last error: ValueError: Evidence validation failed:
+JNJ: reason #2 not supported by provided headline titles (no quote or insufficient keyword overlap).
+
+--- NODE: revise ---
+AIMessage: (len=57)
+🔄 Reselecting portfolio due to compose/evidence failures.
+
+--- NODE: enrich ---
+Tool 'ticker_news_tool' returned: (len=4145)
+[{"title": "Jim Cramer Reveals Why Apple (AAPL) Stock is Struggling - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1SdFVoRUQ3WjRST21saXpCVkF0QzRuaHFXWE4tdy1KSTdIWWI1aHJLSE56WjljblA4ejJmQXpEQXRBS0JoazFKUmFNVlJaN1V1aUlTaXZRQUF4bFpYOFc4N2txRFFtUFlyelZET3BOVkY4UTBkdzFzRERDRmlZVDg?oc=5", "source": "Yahoo Finance", "published": "Sat, 24 Jan 2026 15:59:44 GMT"}, {"title": "Can Apple Stock Reach $350 in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPSU1LSWdOaUI0NVJFYWQ0MzRtZW9hV0gza3ZnWkliWm1CaUFGNFU0UFpjTUVpc3dqMW42Rm9NU09vZ193b1c2N09EQjV0TlhrN1JZd0tmNEEyd1p6YWJMQmh1SWl6X3gtZ1dCNUx6ajdPOGVIS1BVTUZac2cyVmNOZ3FB?oc=5", "source": "The Motley Fool", "published": "Mon, 19 Jan 2026 18:00:00 GMT"}, {"title": "Why Apple’s Sell-Off May Be Overdone Right Before Earnings - MarketBeat", "url": "https://news.google.com/rss/articles/CBMimw
+... [truncated for display] (len=4145)
+Tool 'stock_price_tool' returned: (len=23)
+AAPL last close: 248.04
+Tool 'ticker_profile_tool' returned: (len=132)
+{"ticker": "AAPL", "longName": "Apple Inc.", "sector": "Technology", "industry": "Consumer Electronics", "marketCap": 3665126490112}
+Tool 'ticker_news_tool' returned: (len=4539)
+[{"title": "Microsoft (MSFT) Stock Is Up, What You Need To Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5hM2d5QUVNa0xPNlp2QmZucVJldkJjOF9PVGF1N0RsNzFzQW5FYTA3WDVNZjFyNXNwY3dOVmd2OWhJOTAtbFZnczF5ZlVRWG5oVEU3OWpvaXpyX2ZRU184eURvUVhibDNHLTNXYTE1eUFUTFI4bE9LTUdOdw?oc=5", "source": "Yahoo Finance", "published": "Fri, 23 Jan 2026 19:55:50 GMT"}, {"title": "Why Microsoft Stock Popped Friday - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNMEJIX0ZqTk5lZmxYMDZzRDZKbTNKX0VweG1UOEFXTjk2Vmd4RHNsa01ySDY0eUM0cTZYdmhaZUhCXzNTa0VCd1l1djFuUlBBbV8yWi1GZTY5b210czZCc3NLZmRTUGtkeVBCUzNZdzVORnVnVUh1anA2bnJOT2EzNW1R?oc=5", "source": "The Motley Fool", "published": "Fri, 23 Jan 2026 18:05:00 GMT"}, {"title": "Assessing Whether Microsoft (MSFT) Is Undervalued After Recent Share Price Weakness - simplywall.st", "url": "https://news.google.com/rs
+... [truncated for display] (len=4539)
+Tool 'stock_price_tool' returned: (len=23)
+MSFT last close: 465.95
+Tool 'ticker_profile_tool' returned: (len=148)
+{"ticker": "MSFT", "longName": "Microsoft Corporation", "sector": "Technology", "industry": "Software - Infrastructure", "marketCap": 3463484014592}
+Tool 'ticker_news_tool' returned: (len=4789)
+[{"title": "Why Google stock is on fire in 2026 - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNOGI4SDVmWW5XaTQyOWt4T2pldlFXZWYzZTdtQXpWWThCbmNOV1VWMHY2Nk0tdzlUS2JJTUNVUzdudmFHQ2EtUTRnazM3WWhkYUo1Qi1jckxFTy1IRENweEptVHlIM29rTWNSbHlDWDRmUEJMQ3Myem5oY1BrbWRCbmt4Y2xKLW92?oc=5", "source": "Yahoo Finance", "published": "Wed, 14 Jan 2026 08:00:00 GMT"}, {"title": "Google Stock Is Up 65%: What’s Driving This Rally? - Forbes", "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQeERPSnk5R0luMWh2Y1g3emhueXpySnE4REhjWTdFMFlhWUxGVUd3aldRaURlN3VZS05uZF9wYTN6aUFSczl6aFUtNWJhRlVWckJmWms3QVRUeENZSmxncXRsMkRWZnpteUE0M0IyNkpkNkZjSXZrWkVyODFzU19LY0czbXBJTnF5V1F5SUFVR0FCeUNDLXlIV1Fydnc3eXNhY291S2hZTW8?oc=5", "source": "Forbes", "published": "Wed, 21 Jan 2026 14:23:11 GMT"}, {"title": "A Once-in-a-Decade Investment Opportunity: 1 Magnificent Artificial Intelligence (AI
+... [truncated for display] (len=4789)
+Tool 'stock_price_tool' returned: (len=24)
+GOOGL last close: 327.93
+Tool 'ticker_profile_tool' returned: (len=158)
+{"ticker": "GOOGL", "longName": "Alphabet Inc.", "sector": "Communication Services", "industry": "Internet Content & Information", "marketCap": 3971928031232}
+Tool 'ticker_news_tool' returned: (len=5163)
+[{"title": "Why Nvidia (NVDA) Stock Is Down Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9zU3ZrdlFiM2NiOVM3QVVkUFZUck9CZEx2YTZVUDRmX1R1MlZjTlBLQmxCSG1lVnFJa2dGQXJ0cHRHOGp0LXFJZ3BYV3Q5VHFqejFrcUw1NXZKc1c3Mnk5dEExN2M1ZUNoYUlhbXRMSEd4bHZiUmg5Uk5IRm0?oc=5", "source": "Yahoo Finance", "published": "Tue, 20 Jan 2026 20:45:42 GMT"}, {"title": "Stocks making the biggest moves premarket: Nvidia, J.B. Hunt, 3M, Micron & more - CNBC", "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNcFR4Q0xHTDBudmQxUUMyZWtUZnF1RkxJLUpwRmtvTDVuTkg1UnhTejJWVXRkX3ZRNFpyb25qblV3U2hlLU1CSnFGb051VDBzbTQtSjhVcDFSQ2JGOS1uWmRxeENBV2kwbzlkYlpyOXlUc3VPUGw1UFFSRW5uY2hQWFNYMG4zeEo1ZmhjWnJhS3hnczhZUFg5ZFVxZw?oc=5", "source": "CNBC", "published": "Tue, 20 Jan 2026 12:36:19 GMT"}, {"title": "Nvidia Stock Gains. Why It Just Got a China Chips Boost. - Barron's", "url": "https://news.
+... [truncated for display] (len=5163)
+Tool 'stock_price_tool' returned: (len=23)
+NVDA last close: 187.67
+Tool 'ticker_profile_tool' returned: (len=134)
+{"ticker": "NVDA", "longName": "NVIDIA Corporation", "sector": "Technology", "industry": "Semiconductors", "marketCap": 4569201377280}
+Tool 'ticker_news_tool' returned: (len=4316)
+[{"title": "Amazon (AMZN) Stock Falls Amid Market Uptick: What Investors Need to Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBXc094SDV1RkpCdXBYMFBVQi1JcFJYYXBTYUVsczhWWG9INUpnbTg1MTZGb2tVVVVCZ3BzTFN6Z0hDd3lUYkVLWWRGS1kya19MTkp6Mk40YldRSGxnQlV6VTNka1JET3FaQ0xORjNUQ0Y3WHFMVDltRGg4X1NTbVE?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "3 Things to Know About Amazon Stock Before You Buy - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxORGxwOGM3dzJGeHBYUEZ1STZyYmtOZlhDTDBMcFZEU2M3MTBXemVJNzZ6RjQwalBtZmh6QXlCRXk3MUVVVWJYMFFrZ2diaWhVdjhvVkhLQ2NPaWhBSlU5NmJ4Wm15YnIzSDBxcVlzcHNyYUh1UHlSQjlNanloRU12clFYQ0diYVIzbVJGT3IzVzlsME9SWnQ3eQ?oc=5", "source": "The Motley Fool", "published": "Fri, 19 Dec 2025 08:00:00 GMT"}, {"title": "Amazon And These Two Stocks Are Analyst's Top Picks With 'Resi
+... [truncated for display] (len=4316)
+Tool 'stock_price_tool' returned: (len=23)
+AMZN last close: 239.16
+Tool 'ticker_profile_tool' returned: (len=140)
+{"ticker": "AMZN", "longName": "Amazon.com, Inc.", "sector": "Consumer Cyclical", "industry": "Internet Retail", "marketCap": 2556672081920}
+Tool 'ticker_news_tool' returned: (len=4158)
+[{"title": "Tesla (TSLA) Stock Falls Amid Market Uptick: What Investors Need to Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5TTDE2NURoWWpIZlhiYjIyMlNWS0ZVS2N3MF9WYzJFTm5uU1I4UHFxc05zYi1tOFR6RlJ2bDNJU2lEckdVR0F6VWM5LUhVQ1IwUmMxdkVuLVBPbzFsc2dxLWlMamZySENLS2tfRTAxc19SNGFEN2ZLeUtnY3VIUQ?oc=5", "source": "Yahoo Finance", "published": "Thu, 11 Dec 2025 08:00:00 GMT"}, {"title": "Big Moves On The Horizon For Tesla Stock With These Two Deadlines Looming - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPLS1LTm5vLUZUQTVlR0ZBN2g0R1lLeWcza3JVQS1zcUM5LWlaZ2dQQzJMckNJeXE0ZFBNeUxIUjNfQ0t0WTR5UU9lbHdRaFc4bXN4VnZkQUhyU1NZM2tIZDBGNGFyaGpRWm5ZbkZWR0t3b3NIcm5BUVQ3aW1CdU1HQmhXa2ZzZHhxRVVSaVJnTllQQUs4VldpbWFucGpmNmxyc3JF?oc=5", "source": "Investor's Business Daily", "published": "Wed, 31 Dec 2025 08:00:00 GMT"}, {"title": "Tesla's
+... [truncated for display] (len=4158)
+Tool 'stock_price_tool' returned: (len=23)
+TSLA last close: 449.06
+Tool 'ticker_profile_tool' returned: (len=138)
+{"ticker": "TSLA", "longName": "Tesla, Inc.", "sector": "Consumer Cyclical", "industry": "Auto Manufacturers", "marketCap": 1493492301824}
+Tool 'ticker_news_tool' returned: (len=4413)
+[{"title": "How Two Rivals Undercut J&J's Beat And Big Guidance - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOeXFRaGpKTS1jWWgzTmp2eGRqZy1xOHg3dU02cWU2TTRiYTJ0ZThfOGxOSjFmb2I5ZGJ0anhweDhPUUhHTGw4QXFBazU1bXBJcjZIQnhlb3F3bHV2N1lBZ0tNOG1KRFRaOXhDUlBPaFpYNEJLWk96dlVvUWpJUkptc0NsaTZNVkpaVU1xVG1iQ18zMjg?oc=5", "source": "Investor's Business Daily", "published": "Thu, 22 Jan 2026 00:02:00 GMT"}, {"title": "Johnson & Johnson forecasts 2026 profit above Wall Street estimates - CNBC", "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1JT0gwMEJNTDN3aDNUMGROYkdDakN2ZDVITmpsSmdtSm9KTWh2X21mS093THFkLUJRbGZ5Z2hPX3VkVlBnR0gtMHppcVdIdER4bHdTX1pHZDRZSWFMNWNKWm5lOGd6c1Jfc082NW1RX0Qza2s3WmVR0gF8QVVfeXFMUHQyb0lJcWpmWXI4eGhOZ2xyVTFUMUhVMG10TURHcms0MENlNFdBVDZTZjZQczhHZ2dnR0MyTWVzUjdlWVNXaEc4TlM5ZUtldldqUHNXbHFxUE1NWDJlUFpkZGNtQ1JkWVgxME1naERFc3NodGg5T1dDeF9
+... [truncated for display] (len=4413)
+Tool 'stock_price_tool' returned: (len=22)
+JNJ last close: 220.14
+Tool 'ticker_profile_tool' returned: (len=145)
+{"ticker": "JNJ", "longName": "Johnson & Johnson", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 530382225408}
+Tool 'ticker_news_tool' returned: (len=4133)
+[{"title": "Pfizer's Stock Just Dropped 6%. Can the Pharmaceutical Giant Bounce Back in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQS3FQTVYxbExXSmJzVnlITlluVUhVVWZ5R0R2S2syMGpWY0R5X1BJa1lhdGhpa0JtSDQ2RnA3UFJiZ19XYmYwYl83T0Z1UXB3STBkY1Y3ZjhrVExFWUM0cFFiTU43dXR3V3FVbWJWa2VlQzd4dlBvWTRrYmNRSFpUU0t3bWh3aDdRcTRLUjd0Y21zZ2hPSUdFXw?oc=5", "source": "The Motley Fool", "published": "Thu, 08 Jan 2026 08:00:00 GMT"}, {"title": "Why Pfizer (PFE) Stock Is Sliding Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9KcVZyeHZHa0h6X3p0dzFVWWZqZ1J4Skw5OEtXR1IwZGVrNDBTanpJQU9ic2ZJcGQxeW5nRTV6WDdjd2NockI0SFFOWHBHaWZON1daSVpqVTJIVkNlUkdNS0FaVzlPTHM0X1lSbWxObFM3RF84RkFrbGE2RQ?oc=5", "source": "Yahoo Finance", "published": "Tue, 16 Dec 2025 08:00:00 GMT"}, {"title": "Why Wall Street Gave Up on Pfizer—and Why That May Be a Mistake - Mark
+... [truncated for display] (len=4133)
+Tool 'stock_price_tool' returned: (len=21)
+PFE last close: 25.65
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "PFE", "longName": "Pfizer Inc.", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 145838407680}
+Tool 'ticker_news_tool' returned: (len=4982)
+[{"title": "JPMorgan stock will bounce back, Jim Cramer says - CNBC", "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOR0pjc1o1T1hnTGQtMG5iMDNRVHVjbERKN1NYQldtelR2UDdJQ0FPekF6QV9lMVk2VU94NUkzNW91UXl3WGNPOXNaSG5qTDR0MWppbnVqZ0RPd2RBcFptdlpuLVFkbVRfR09KaUFCVXpPYzlUOXYyeDNhdGVmT1d3U0lfSWVFalhOdHZtNNIBkgFBVV95cUxOWFJLOGphaVpRT1hQMnR0dERQT0Jfa1VSNm85U0lJTExRUG5nQ2VMNWZwcWFYOFNHcEZNUGtyVWtIdnlNUnpIUEtpOFRwUXBRcHpUZ25QTTFxbjI2SWIySEZpSW9QZEVVSV9SbHhXTVpRMmVWbjVKem9hMkMwcmZkZ3l2VjJaQlhOOTBZVXlkX3hxUQ?oc=5", "source": "CNBC", "published": "Tue, 13 Jan 2026 08:00:00 GMT"}, {"title": "JPMorgan profit beats estimates on trading boom, shares hit by weaker investment banking - Reuters", "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPV0JfSVhjd2lQSXNfZFcwS0tlNW9sOFhhUFRPNXhmNnJwTlBMWDZzV1VDRkRCRWJTV2NId0xkRW1taVgwc0RLSlBiN3d4RkhNMmgwUW1RUUJjSUpWYWZKRGFuRUNkT0E5SmI0SlpvVnlMRnV5U
+... [truncated for display] (len=4982)
+Tool 'stock_price_tool' returned: (len=22)
+JPM last close: 297.72
+Tool 'ticker_profile_tool' returned: (len=147)
+{"ticker": "JPM", "longName": "JPMorgan Chase & Co.", "sector": "Financial Services", "industry": "Banks - Diversified", "marketCap": 810471915520}
+Tool 'ticker_news_tool' returned: (len=4196)
+[{"title": "Why Visa (V) Stock Is Trading Lower Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5RVzRCandlRXNmMUN0Q0NTSU9sVk1HYlpaQ1BHQmNrbGYwcHNEcFYwZmRSemtSSVhvcktJbEE2aDVVNjhZaUo4LWREMGl6Vl9JZkVCaUZxRGZ0VmxTLUttSWI1SnNxNkxma0tvUjVVdTZwbEF5Tnh6NVRB?oc=5", "source": "Yahoo Finance", "published": "Tue, 13 Jan 2026 08:00:00 GMT"}, {"title": "Visa (NYSE: V) Stock Price Prediction and Forecast 2026-2030 (Jan 2026) - 24/7 Wall St.", "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxObDZHaWt5VjUwdzE2WFZiN2p3S2pNb01ndnJHMGlsWHdyWnJuTjhrQ1FvNFpkOXVKNEZ0R2sxNGU3QXZjVC14UHRFSjNKUlVmVDktVW5FLTlfWDRqaXlkd19lUlBiTVQ1dnlrUG5FbDZTRHIxV3J5M25iOEhLZWZoOGdEN25QTnphX0w0bG1PN3dzX2Z0?oc=5", "source": "24/7 Wall St.", "published": "Thu, 01 Jan 2026 08:00:00 GMT"}, {"title": "Visa Stock Upgraded To Buy On Upside Potential, Stablecoin Prospects - Investor's Business
+... [truncated for display] (len=4196)
+Tool 'stock_price_tool' returned: (len=20)
+V last close: 326.18
+Tool 'ticker_profile_tool' returned: (len=130)
+{"ticker": "V", "longName": "Visa Inc.", "sector": "Financial Services", "industry": "Credit Services", "marketCap": 629493858304}
+Tool 'ticker_news_tool' returned: (len=4782)
+[{"title": "Exxon Mobil (XOM) Laps the Stock Market: Here's Why - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5LSGQzMlVYYjVGY3p5Nm9xdjhsU2M4djJObzZFYTR1SGN2SXg4NmdMSllJZ1Y0cEdSSkNUWk9SeWs0WkRaM3lBYzV6SS0yRmlzNTVMVkVuTXpqclFqSVpXUkZpZUgwVlRBU3lCTGFDNTRKOXZSdUVvVFpqX3g?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "1 Top Energy Stock You Can Confidently Buy and Hold Through 2030 and Beyond - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUmctb3RsN3VNdE9ydU5JX19JTEZmd3JMemFrTWRULUIyNm83emVDbnRBZmJXQmZSb21EUVpkd3BFcHluNVNuQnpXTDNkNjZXdWlOUjRLUG9tbHg0cGRuQ1Z1THp3RGxMZDJxVkF1ZXQ5cjRPWTJFbDducnZ4MTl6STJDOUctWGpPRUFsejA5cy1obUFyamh5Mw?oc=5", "source": "The Motley Fool", "published": "Tue, 30 Dec 2025 08:00:00 GMT"}, {"title": "Chevron, Exxon and SLB Stocks Are Surging but Oil Prices Are Ha
+... [truncated for display] (len=4782)
+Tool 'stock_price_tool' returned: (len=22)
+XOM last close: 134.97
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "XOM", "longName": "Exxon Mobil Corporation", "sector": "Energy", "industry": "Oil & Gas Integrated", "marketCap": 575410470912}
+Tool 'ticker_news_tool' returned: (len=4772)
+[{"title": "Disney Rewards Investors in 2026 — Should You Buy Disney Stock Now? - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOM1pQTGNrRE1FQnpzeU4xaGEtWVRIZ3lSRDdfbEg0LW95Z2JKbGNYZlR5dnQ3bjU5cmJQWjl4QkM2Z0ZWSjI4YWF0NnBycHo5RWZBV3hDRWh3N0VIMi1TcHhsZVhuWHFXUlZqR3c2OWFqYkxZV3lKR011WW5XTjNTUnBlUndVZw?oc=5", "source": "Yahoo Finance", "published": "Mon, 12 Jan 2026 08:00:00 GMT"}, {"title": "Should You Invest $1,000 in Disney Stock Right Now? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNLThUaWNlZ1owaFNJamVFZkl6eEpXdExkUjZlODRfalZqV1JZel9adDc3SnNNMDVjdmJoZl9xMElNdElQLWhZRUE3MzU1TVI3cFMzYU8xMEJWTGpobjZuSko1UjBveDB0a09fbUk3R1piUG5QM2M4SEVIMU9kOHJUeDFseXRIT3kzVjB6S2JmUQ?oc=5", "source": "The Motley Fool", "published": "Thu, 01 Jan 2026 08:00:00 GMT"}, {"title": "Walt Disney Company Stock (DIS) Opinions on OpenAI Partnership | DIS
+... [truncated for display] (len=4772)
+Tool 'stock_price_tool' returned: (len=22)
+DIS last close: 110.98
+Tool 'ticker_profile_tool' returned: (len=148)
+{"ticker": "DIS", "longName": "The Walt Disney Company", "sector": "Communication Services", "industry": "Entertainment", "marketCap": 198131367936}
+AIMessage: (len=71)
+✅ Enrichment complete for all 12 tickers (news + last_close + profile).
+>>> ENTER compose_node
+>>> compose enriched type=<class 'dict'> size=12
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+
+--- NODE: compose ---
+AIMessage: (len=191)
+❌ Failed to compose PortfolioProposal. Last error: ValueError: Evidence validation failed:
+JNJ: reason #2 not supported by provided headline titles (no quote or insufficient keyword overlap).
+
+--- NODE: revise ---
+AIMessage: (len=57)
+🔄 Reselecting portfolio due to compose/evidence failures.
+
+--- NODE: enrich ---
+Tool 'ticker_news_tool' returned: (len=4145)
+[{"title": "Jim Cramer Reveals Why Apple (AAPL) Stock is Struggling - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1SdFVoRUQ3WjRST21saXpCVkF0QzRuaHFXWE4tdy1KSTdIWWI1aHJLSE56WjljblA4ejJmQXpEQXRBS0JoazFKUmFNVlJaN1V1aUlTaXZRQUF4bFpYOFc4N2txRFFtUFlyelZET3BOVkY4UTBkdzFzRERDRmlZVDg?oc=5", "source": "Yahoo Finance", "published": "Sat, 24 Jan 2026 15:59:44 GMT"}, {"title": "Can Apple Stock Reach $350 in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPSU1LSWdOaUI0NVJFYWQ0MzRtZW9hV0gza3ZnWkliWm1CaUFGNFU0UFpjTUVpc3dqMW42Rm9NU09vZ193b1c2N09EQjV0TlhrN1JZd0tmNEEyd1p6YWJMQmh1SWl6X3gtZ1dCNUx6ajdPOGVIS1BVTUZac2cyVmNOZ3FB?oc=5", "source": "The Motley Fool", "published": "Mon, 19 Jan 2026 18:00:00 GMT"}, {"title": "Why Apple’s Sell-Off May Be Overdone Right Before Earnings - MarketBeat", "url": "https://news.google.com/rss/articles/CBMimw
+... [truncated for display] (len=4145)
+Tool 'stock_price_tool' returned: (len=23)
+AAPL last close: 248.04
+Tool 'ticker_profile_tool' returned: (len=132)
+{"ticker": "AAPL", "longName": "Apple Inc.", "sector": "Technology", "industry": "Consumer Electronics", "marketCap": 3665126490112}
+Tool 'ticker_news_tool' returned: (len=4539)
+[{"title": "Microsoft (MSFT) Stock Is Up, What You Need To Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5hM2d5QUVNa0xPNlp2QmZucVJldkJjOF9PVGF1N0RsNzFzQW5FYTA3WDVNZjFyNXNwY3dOVmd2OWhJOTAtbFZnczF5ZlVRWG5oVEU3OWpvaXpyX2ZRU184eURvUVhibDNHLTNXYTE1eUFUTFI4bE9LTUdOdw?oc=5", "source": "Yahoo Finance", "published": "Fri, 23 Jan 2026 19:55:50 GMT"}, {"title": "Why Microsoft Stock Popped Friday - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNMEJIX0ZqTk5lZmxYMDZzRDZKbTNKX0VweG1UOEFXTjk2Vmd4RHNsa01ySDY0eUM0cTZYdmhaZUhCXzNTa0VCd1l1djFuUlBBbV8yWi1GZTY5b210czZCc3NLZmRTUGtkeVBCUzNZdzVORnVnVUh1anA2bnJOT2EzNW1R?oc=5", "source": "The Motley Fool", "published": "Fri, 23 Jan 2026 18:05:00 GMT"}, {"title": "Assessing Whether Microsoft (MSFT) Is Undervalued After Recent Share Price Weakness - simplywall.st", "url": "https://news.google.com/rs
+... [truncated for display] (len=4539)
+Tool 'stock_price_tool' returned: (len=23)
+MSFT last close: 465.95
+Tool 'ticker_profile_tool' returned: (len=148)
+{"ticker": "MSFT", "longName": "Microsoft Corporation", "sector": "Technology", "industry": "Software - Infrastructure", "marketCap": 3463484014592}
+Tool 'ticker_news_tool' returned: (len=4799)
+[{"title": "Why Google stock is on fire in 2026 - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNOGI4SDVmWW5XaTQyOWt4T2pldlFXZWYzZTdtQXpWWThCbmNOV1VWMHY2Nk0tdzlUS2JJTUNVUzdudmFHQ2EtUTRnazM3WWhkYUo1Qi1jckxFTy1IRENweEptVHlIM29rTWNSbHlDWDRmUEJMQ3Myem5oY1BrbWRCbmt4Y2xKLW92?oc=5", "source": "Yahoo Finance", "published": "Wed, 14 Jan 2026 08:00:00 GMT"}, {"title": "Google Stock Is Up 65%: What’s Driving This Rally? - Forbes", "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQeERPSnk5R0luMWh2Y1g3emhueXpySnE4REhjWTdFMFlhWUxGVUd3aldRaURlN3VZS05uZF9wYTN6aUFSczl6aFUtNWJhRlVWckJmWms3QVRUeENZSmxncXRsMkRWZnpteUE0M0IyNkpkNkZjSXZrWkVyODFzU19LY0czbXBJTnF5V1F5SUFVR0FCeUNDLXlIV1Fydnc3eXNhY291S2hZTW8?oc=5", "source": "Forbes", "published": "Wed, 21 Jan 2026 14:23:11 GMT"}, {"title": "A Once-in-a-Decade Investment Opportunity: 1 Magnificent Artificial Intelligence (AI
+... [truncated for display] (len=4799)
+Tool 'stock_price_tool' returned: (len=24)
+GOOGL last close: 327.93
+Tool 'ticker_profile_tool' returned: (len=158)
+{"ticker": "GOOGL", "longName": "Alphabet Inc.", "sector": "Communication Services", "industry": "Internet Content & Information", "marketCap": 3971928031232}
+Tool 'ticker_news_tool' returned: (len=5163)
+[{"title": "Why Nvidia (NVDA) Stock Is Down Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9zU3ZrdlFiM2NiOVM3QVVkUFZUck9CZEx2YTZVUDRmX1R1MlZjTlBLQmxCSG1lVnFJa2dGQXJ0cHRHOGp0LXFJZ3BYV3Q5VHFqejFrcUw1NXZKc1c3Mnk5dEExN2M1ZUNoYUlhbXRMSEd4bHZiUmg5Uk5IRm0?oc=5", "source": "Yahoo Finance", "published": "Tue, 20 Jan 2026 20:45:42 GMT"}, {"title": "Stocks making the biggest moves premarket: Nvidia, J.B. Hunt, 3M, Micron & more - CNBC", "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNcFR4Q0xHTDBudmQxUUMyZWtUZnF1RkxJLUpwRmtvTDVuTkg1UnhTejJWVXRkX3ZRNFpyb25qblV3U2hlLU1CSnFGb051VDBzbTQtSjhVcDFSQ2JGOS1uWmRxeENBV2kwbzlkYlpyOXlUc3VPUGw1UFFSRW5uY2hQWFNYMG4zeEo1ZmhjWnJhS3hnczhZUFg5ZFVxZw?oc=5", "source": "CNBC", "published": "Tue, 20 Jan 2026 12:36:19 GMT"}, {"title": "Nvidia Stock Gains. Why It Just Got a China Chips Boost. - Barron's", "url": "https://news.
+... [truncated for display] (len=5163)
+Tool 'stock_price_tool' returned: (len=23)
+NVDA last close: 187.67
+Tool 'ticker_profile_tool' returned: (len=134)
+{"ticker": "NVDA", "longName": "NVIDIA Corporation", "sector": "Technology", "industry": "Semiconductors", "marketCap": 4569201377280}
+Tool 'ticker_news_tool' returned: (len=4316)
+[{"title": "Amazon (AMZN) Stock Falls Amid Market Uptick: What Investors Need to Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBXc094SDV1RkpCdXBYMFBVQi1JcFJYYXBTYUVsczhWWG9INUpnbTg1MTZGb2tVVVVCZ3BzTFN6Z0hDd3lUYkVLWWRGS1kya19MTkp6Mk40YldRSGxnQlV6VTNka1JET3FaQ0xORjNUQ0Y3WHFMVDltRGg4X1NTbVE?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "3 Things to Know About Amazon Stock Before You Buy - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxORGxwOGM3dzJGeHBYUEZ1STZyYmtOZlhDTDBMcFZEU2M3MTBXemVJNzZ6RjQwalBtZmh6QXlCRXk3MUVVVWJYMFFrZ2diaWhVdjhvVkhLQ2NPaWhBSlU5NmJ4Wm15YnIzSDBxcVlzcHNyYUh1UHlSQjlNanloRU12clFYQ0diYVIzbVJGT3IzVzlsME9SWnQ3eQ?oc=5", "source": "The Motley Fool", "published": "Fri, 19 Dec 2025 08:00:00 GMT"}, {"title": "Amazon And These Two Stocks Are Analyst's Top Picks With 'Resi
+... [truncated for display] (len=4316)
+Tool 'stock_price_tool' returned: (len=23)
+AMZN last close: 239.16
+Tool 'ticker_profile_tool' returned: (len=140)
+{"ticker": "AMZN", "longName": "Amazon.com, Inc.", "sector": "Consumer Cyclical", "industry": "Internet Retail", "marketCap": 2556672081920}
+Tool 'ticker_news_tool' returned: (len=4169)
+[{"title": "Tesla (TSLA) Stock Falls Amid Market Uptick: What Investors Need to Know - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5TTDE2NURoWWpIZlhiYjIyMlNWS0ZVS2N3MF9WYzJFTm5uU1I4UHFxc05zYi1tOFR6RlJ2bDNJU2lEckdVR0F6VWM5LUhVQ1IwUmMxdkVuLVBPbzFsc2dxLWlMamZySENLS2tfRTAxc19SNGFEN2ZLeUtnY3VIUQ?oc=5", "source": "Yahoo Finance", "published": "Thu, 11 Dec 2025 08:00:00 GMT"}, {"title": "Big Moves On The Horizon For Tesla Stock With These Two Deadlines Looming - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPLS1LTm5vLUZUQTVlR0ZBN2g0R1lLeWcza3JVQS1zcUM5LWlaZ2dQQzJMckNJeXE0ZFBNeUxIUjNfQ0t0WTR5UU9lbHdRaFc4bXN4VnZkQUhyU1NZM2tIZDBGNGFyaGpRWm5ZbkZWR0t3b3NIcm5BUVQ3aW1CdU1HQmhXa2ZzZHhxRVVSaVJnTllQQUs4VldpbWFucGpmNmxyc3JF?oc=5", "source": "Investor's Business Daily", "published": "Wed, 31 Dec 2025 08:00:00 GMT"}, {"title": "Tesla's
+... [truncated for display] (len=4169)
+Tool 'stock_price_tool' returned: (len=23)
+TSLA last close: 449.06
+Tool 'ticker_profile_tool' returned: (len=138)
+{"ticker": "TSLA", "longName": "Tesla, Inc.", "sector": "Consumer Cyclical", "industry": "Auto Manufacturers", "marketCap": 1493492301824}
+Tool 'ticker_news_tool' returned: (len=4413)
+[{"title": "How Two Rivals Undercut J&J's Beat And Big Guidance - Investor's Business Daily", "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOeXFRaGpKTS1jWWgzTmp2eGRqZy1xOHg3dU02cWU2TTRiYTJ0ZThfOGxOSjFmb2I5ZGJ0anhweDhPUUhHTGw4QXFBazU1bXBJcjZIQnhlb3F3bHV2N1lBZ0tNOG1KRFRaOXhDUlBPaFpYNEJLWk96dlVvUWpJUkptc0NsaTZNVkpaVU1xVG1iQ18zMjg?oc=5", "source": "Investor's Business Daily", "published": "Thu, 22 Jan 2026 00:02:00 GMT"}, {"title": "Johnson & Johnson forecasts 2026 profit above Wall Street estimates - CNBC", "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1JT0gwMEJNTDN3aDNUMGROYkdDakN2ZDVITmpsSmdtSm9KTWh2X21mS093THFkLUJRbGZ5Z2hPX3VkVlBnR0gtMHppcVdIdER4bHdTX1pHZDRZSWFMNWNKWm5lOGd6c1Jfc082NW1RX0Qza2s3WmVR0gF8QVVfeXFMUHQyb0lJcWpmWXI4eGhOZ2xyVTFUMUhVMG10TURHcms0MENlNFdBVDZTZjZQczhHZ2dnR0MyTWVzUjdlWVNXaEc4TlM5ZUtldldqUHNXbHFxUE1NWDJlUFpkZGNtQ1JkWVgxME1naERFc3NodGg5T1dDeF9
+... [truncated for display] (len=4413)
+Tool 'stock_price_tool' returned: (len=22)
+JNJ last close: 220.14
+Tool 'ticker_profile_tool' returned: (len=145)
+{"ticker": "JNJ", "longName": "Johnson & Johnson", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 530382225408}
+Tool 'ticker_news_tool' returned: (len=4130)
+[{"title": "Pfizer's Stock Just Dropped 6%. Can the Pharmaceutical Giant Bounce Back in 2026? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQS3FQTVYxbExXSmJzVnlITlluVUhVVWZ5R0R2S2syMGpWY0R5X1BJa1lhdGhpa0JtSDQ2RnA3UFJiZ19XYmYwYl83T0Z1UXB3STBkY1Y3ZjhrVExFWUM0cFFiTU43dXR3V3FVbWJWa2VlQzd4dlBvWTRrYmNRSFpUU0t3bWh3aDdRcTRLUjd0Y21zZ2hPSUdFXw?oc=5", "source": "The Motley Fool", "published": "Thu, 08 Jan 2026 08:00:00 GMT"}, {"title": "Why Pfizer (PFE) Stock Is Sliding Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9KcVZyeHZHa0h6X3p0dzFVWWZqZ1J4Skw5OEtXR1IwZGVrNDBTanpJQU9ic2ZJcGQxeW5nRTV6WDdjd2NockI0SFFOWHBHaWZON1daSVpqVTJIVkNlUkdNS0FaVzlPTHM0X1lSbWxObFM3RF84RkFrbGE2RQ?oc=5", "source": "Yahoo Finance", "published": "Tue, 16 Dec 2025 08:00:00 GMT"}, {"title": "Why Wall Street Gave Up on Pfizer—and Why That May Be a Mistake - Mark
+... [truncated for display] (len=4130)
+Tool 'stock_price_tool' returned: (len=21)
+PFE last close: 25.65
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "PFE", "longName": "Pfizer Inc.", "sector": "Healthcare", "industry": "Drug Manufacturers - General", "marketCap": 145838407680}
+Tool 'ticker_news_tool' returned: (len=5067)
+[{"title": "JPMorgan stock will bounce back, Jim Cramer says - CNBC", "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOR0pjc1o1T1hnTGQtMG5iMDNRVHVjbERKN1NYQldtelR2UDdJQ0FPekF6QV9lMVk2VU94NUkzNW91UXl3WGNPOXNaSG5qTDR0MWppbnVqZ0RPd2RBcFptdlpuLVFkbVRfR09KaUFCVXpPYzlUOXYyeDNhdGVmT1d3U0lfSWVFalhOdHZtNNIBkgFBVV95cUxOWFJLOGphaVpRT1hQMnR0dERQT0Jfa1VSNm85U0lJTExRUG5nQ2VMNWZwcWFYOFNHcEZNUGtyVWtIdnlNUnpIUEtpOFRwUXBRcHpUZ25QTTFxbjI2SWIySEZpSW9QZEVVSV9SbHhXTVpRMmVWbjVKem9hMkMwcmZkZ3l2VjJaQlhOOTBZVXlkX3hxUQ?oc=5", "source": "CNBC", "published": "Tue, 13 Jan 2026 08:00:00 GMT"}, {"title": "JPMorgan profit beats estimates on trading boom, shares hit by weaker investment banking - Reuters", "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPV0JfSVhjd2lQSXNfZFcwS0tlNW9sOFhhUFRPNXhmNnJwTlBMWDZzV1VDRkRCRWJTV2NId0xkRW1taVgwc0RLSlBiN3d4RkhNMmgwUW1RUUJjSUpWYWZKRGFuRUNkT0E5SmI0SlpvVnlMRnV5U
+... [truncated for display] (len=5067)
+Tool 'stock_price_tool' returned: (len=22)
+JPM last close: 297.72
+Tool 'ticker_profile_tool' returned: (len=147)
+{"ticker": "JPM", "longName": "JPMorgan Chase & Co.", "sector": "Financial Services", "industry": "Banks - Diversified", "marketCap": 810471915520}
+Tool 'ticker_news_tool' returned: (len=4217)
+[{"title": "Why Visa (V) Stock Is Trading Up Today - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5RWW9yaWRHRTRDQy1ycGN2SjA3eTBVVTVCOHhBenBwQkVPVVRXaWZ6RnJpRUJzenFfN19FWm85dWVldnJvb2lPMkkzUG9WLWZaMTB0MHVHZjh1d0lMcDRBMnFVUUFtZmxrckEzUnNnYmNhRkxEeU9CNnlB?oc=5", "source": "Yahoo Finance", "published": "Thu, 11 Dec 2025 08:00:00 GMT"}, {"title": "Why Visa Stock Is Attractive Despite Potential Regulation - Forbes", "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPbVBhaFo2ajZGY2xuNy1HX3B5V05EYk5Zako2TEtLUEQxZk9XWFlZQnlFdjdYLUhabTZCd1FIN2xfMENZZjJzQkJaMndMTlNsdl9IWEtBd01aSmxnb3VkdlBEMWsxdnozemluOTFjSERaQnkwelpWUlJLXzRESlNkcW9BWUw5bkFiTzMtZXMyNWxzckl1c2tYV2VFeVRKbHBBX0VxV3JpSzEyaGhsSUJaSw?oc=5", "source": "Forbes", "published": "Fri, 16 Jan 2026 08:00:00 GMT"}, {"title": "Visa (NYSE: V) Stock Price Prediction and Forecast 2026-2030 (Jan 2026) - 24/7 Wall
+... [truncated for display] (len=4217)
+Tool 'stock_price_tool' returned: (len=20)
+V last close: 326.18
+Tool 'ticker_profile_tool' returned: (len=130)
+{"ticker": "V", "longName": "Visa Inc.", "sector": "Financial Services", "industry": "Credit Services", "marketCap": 629493858304}
+Tool 'ticker_news_tool' returned: (len=4693)
+[{"title": "Exxon Mobil (XOM) Laps the Stock Market: Here's Why - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5LSGQzMlVYYjVGY3p5Nm9xdjhsU2M4djJObzZFYTR1SGN2SXg4NmdMSllJZ1Y0cEdSSkNUWk9SeWs0WkRaM3lBYzV6SS0yRmlzNTVMVkVuTXpqclFqSVpXUkZpZUgwVlRBU3lCTGFDNTRKOXZSdUVvVFpqX3g?oc=5", "source": "Yahoo Finance", "published": "Fri, 02 Jan 2026 08:00:00 GMT"}, {"title": "1 Top Energy Stock You Can Confidently Buy and Hold Through 2030 and Beyond - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUmctb3RsN3VNdE9ydU5JX19JTEZmd3JMemFrTWRULUIyNm83emVDbnRBZmJXQmZSb21EUVpkd3BFcHluNVNuQnpXTDNkNjZXdWlOUjRLUG9tbHg0cGRuQ1Z1THp3RGxMZDJxVkF1ZXQ5cjRPWTJFbDducnZ4MTl6STJDOUctWGpPRUFsejA5cy1obUFyamh5Mw?oc=5", "source": "The Motley Fool", "published": "Tue, 30 Dec 2025 08:00:00 GMT"}, {"title": "Chevron, Exxon and SLB Stocks Are Surging but Oil Prices Are Ha
+... [truncated for display] (len=4693)
+Tool 'stock_price_tool' returned: (len=22)
+XOM last close: 134.97
+Tool 'ticker_profile_tool' returned: (len=139)
+{"ticker": "XOM", "longName": "Exxon Mobil Corporation", "sector": "Energy", "industry": "Oil & Gas Integrated", "marketCap": 575410470912}
+Tool 'ticker_news_tool' returned: (len=4848)
+[{"title": "Meta Platforms (META) Stock Sinks As Market Gains: Here's Why - Yahoo Finance", "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQWkZPSXlyMkZsRnFrTTdWYmoyMnZTV2xFNXlNWG5BUG9xckN4T3ZGZ25qcFdnc19MNV9NOWJlUVlQbHFKN1h6X2s1MUlPVzdKOTZtejZTSHlTZjdwX25ob0RDRHI5clNfc1BBYWZISUJrY0FWbldyd0pxNHJkZUJOZ19VVQ?oc=5", "source": "Yahoo Finance", "published": "Mon, 12 Jan 2026 08:00:00 GMT"}, {"title": "Meta Stock Seems to Be Bouncing Back. Is the Growth Stock Now Too Cheap to Ignore? - The Motley Fool", "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPZmY0M3pkcW44WlRPRXhYTGY3clZXQjFaanBsQ05SdXh6SFA4R29nUkZUYXM3M24wN3UyaEY2SGE2Rm1kUWVVN3Jkc0lIdW5Ud1hDbGh5ODUtWXBwOGoyejB6ZGFvTmFEcjc1OUlyNjh4cDlmY0taM21YRThxN1phdkRwU0JtUDEwQ01kby0wSThpMEY1VW9MSw?oc=5", "source": "The Motley Fool", "published": "Fri, 23 Jan 2026 18:11:00 GMT"}, {"title": "Meta Stock Carries Slump In 2026. H
+... [truncated for display] (len=4848)
+Tool 'stock_price_tool' returned: (len=23)
+META last close: 658.76
+Tool 'ticker_profile_tool' returned: (len=164)
+{"ticker": "META", "longName": "Meta Platforms, Inc.", "sector": "Communication Services", "industry": "Internet Content & Information", "marketCap": 1660422848512}
+AIMessage: (len=71)
+✅ Enrichment complete for all 12 tickers (news + last_close + profile).
+>>> ENTER compose_node
+>>> compose enriched type=<class 'dict'> size=12
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+>>> calling LLM for compose_node
+>>> LLM call complete for compose_node
+
+--- NODE: compose ---
+AIMessage: (len=292)
+❌ Failed to compose PortfolioProposal. Last error: ValueError: Evidence validation failed:
+JNJ: reason #2 not supported by provided headline titles (no quote or insufficient keyword overlap).
+JNJ: reason #3 not supported by provided headline titles (no quote or insufficient keyword overlap).

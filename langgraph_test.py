@@ -16,7 +16,7 @@ import feedparser
 import yfinance as yf
 from dotenv import load_dotenv
 
-from typing_extensions import TypedDict, Annotated, Literal
+from typing_extensions import TypedDict, Annotated, Literal, get_args
 
 from pydantic import BaseModel, ValidationError, field_validator, model_validator
 
@@ -405,7 +405,9 @@ model = ChatOpenAI(
 # -----------------------------
 # Schemas
 # -----------------------------
-Sector = Literal["Tech", "AI", "Nuclear", "Space", "Health", "Finance"]
+# Sector = Literal["Tech", "AI", "Nuclear", "Space", "Health", "Finance"]
+Sector = Literal["Tech", "AI", "Energy", "Consumer", "Health", "Finance"]
+Sector_list = list(get_args(Sector))
 
 
 class SelectionPick(BaseModel):
@@ -434,7 +436,7 @@ class PortfolioSelection(BaseModel):
             counts[p.sector] = counts.get(p.sector, 0) + 1
 
         if REQUIRE_AT_LEAST_ONE_PER_SECTOR:
-            missing = [s for s in ["Tech", "AI", "Nuclear", "Space", "Health", "Finance"] if counts.get(s, 0) < 1]
+            missing = [s for s in Sector_list if counts.get(s, 0) < 1]
             if missing:
                 raise ValueError(f"Must include at least 1 pick in each sector. Missing: {missing}")
 
@@ -571,7 +573,7 @@ class GraphState(TypedDict):
 SELECT_SYSTEM = (
     "You are a Portfolio Selector.\n"
     f"Task: Pick EXACTLY {STOCK_COUNT} unique US stock tickers across these sectors:\n"
-    "Tech, AI, Nuclear, Space, Health, Finance.\n"
+    f"{Sector_list} \n"
     "\n"
     "Hard constraints:\n"
     f"- EXACTLY {STOCK_COUNT} unique tickers.\n"
@@ -581,8 +583,8 @@ SELECT_SYSTEM = (
     "\n"
     "Sector integrity rules (critical):\n"
     "- Only assign a sector if the company's PRIMARY business clearly fits that sector.\n"
-    "- Do NOT label a general utility, conglomerate, or broad ETF as 'Nuclear' unless nuclear is core.\n"
-    "- Do NOT label a general defense contractor as 'Space' unless aerospace/space exposure is material.\n"
+    # "- Do NOT label a general utility, conglomerate, or broad ETF as 'Nuclear' unless nuclear is core.\n"
+    # "- Do NOT label a general defense contractor as 'Space' unless aerospace/space exposure is material.\n"
     "- If a ticker does not clearly fit one of the sectors, choose a different ticker.\n"
     "\n"
     "Quality constraints:\n"
@@ -634,7 +636,7 @@ RISK_SYSTEM = (
     "\n"
     "Output rules:\n"
     "- approved=false if required_remove is non-empty.\n"
-    "- suggested_add must be within: Tech, AI, Nuclear, Space, Health, Finance.\n"
+    f"- suggested_add must be within: {Sector_list}.\n"
     "- Output ONLY valid JSON for RiskReport.\n"
 )
 
@@ -1138,9 +1140,20 @@ def route_after_risk(state: GraphState) -> Literal["end", "revise"]:
     it = state.get("iteration", 0)
 
     if it >= MAX_ITERATIONS:
+        print(f"⚠️ Max iterations ({MAX_ITERATIONS}) reached - forcing approval")
         return "end"
+
     if not rr:
         return "revise"
+
+    # # NEW: After 3 iterations, be more lenient
+    # if it >= 3 and rr.required_remove:
+    #     print(f"⚠️ Iteration {it}: Overriding required_remove due to iteration limit")
+    #     # Force approval by treating as approved
+    #     rr.approved = True
+    #     rr.required_remove = []
+    #     return "end"
+
     if rr.approved:
         return "end"
     if rr.required_remove:
